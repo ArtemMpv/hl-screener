@@ -6,6 +6,11 @@
 2) TEST ROWNOWAZNOSCI: ten sam przebieg, kontekst z etykietami vs kontekst
    po usunieciu WSZYSTKICH nowych kluczy -> score_from_sources musi byc identyczny.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import json
 import sys
 
@@ -49,7 +54,7 @@ for d in diffs[:10]:
     print("   DIFF", d)
 
 # --- test rownowaznosci na TYM SAMYM przebiegu (jeden stan rynku)
-sys.path.insert(0, "/root/triage")
+sys.path.insert(0, os.path.join(ROOT_DIR, "triage"))
 import triage_core as TC          # noqa: E402
 import triage_ingest as TI        # noqa: E402
 

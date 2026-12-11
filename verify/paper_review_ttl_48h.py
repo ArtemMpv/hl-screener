@@ -4,12 +4,12 @@
 
 Uruchomienie (na VPS, kod produkcyjny, baza produkcyjna tylko do odczytu):
 
-    scp verify/paper_review_ttl_48h.py root@$VPS_HOST:/root/verify_review_ttl_t758c3505/
-    ssh root@$VPS_HOST 'cd /root/observations && /root/venv_div/bin/python \
-        /root/verify_review_ttl_t758c3505/paper_review_ttl_48h.py'
+    scp verify/paper_review_ttl_48h.py root@127.0.0.1:<REPO>/verify_review_ttl_t758c3505/
+    ssh root@127.0.0.1 'cd <OBS_DIR> && <VENV>/bin/python \
+        <REPO>/verify_review_ttl_t758c3505/paper_review_ttl_48h.py'
 
-Skrypt robi kopie `/root/data/observations/obs.sqlite` (backup API sqlite3,
-WAL-safe) do `/root/verify_review_ttl_t758c3505/obs_copy.sqlite` i cala zabawa
+Skrypt robi kopie `<OBS_DIR>/obs.sqlite` (backup API sqlite3,
+WAL-safe) do `<REPO>/verify_review_ttl_t758c3505/obs_copy.sqlite` i cala zabawa
 dzieje sie na kopii — PROD nie jest dotykany ani jednym INSERT-em.
 
 Metoda: bierzemy trzy ISTNIEJACE wiersze `pending_review` z kopii bazy i
@@ -24,17 +24,22 @@ sciezke co PROD.
   D4  po przebiegu: ZERO pending_review starszych niz 48 h i zero z martwym planem
   D5  paper_positions bez zmian (przed/po) - kolejka nie dotyka pozycji
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import json
 import os
 import sqlite3
 import sys
 import time
 
-sys.path.insert(0, "/root/observations")
+sys.path.insert(0, OBS_ROOT)
 import run_observations as RO   # noqa: E402
 
-SRC = "/root/data/observations/obs.sqlite"
-D = "/root/verify_review_ttl_t758c3505"
+SRC = os.path.join(DATA_ROOT, "observations", "obs.sqlite")
+D = os.path.join(ROOT_DIR, "verify_review_ttl_t758c3505")
 DST = os.path.join(D, "obs_copy.sqlite")
 H = 3600_000
 

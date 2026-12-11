@@ -2,8 +2,8 @@
  * state_selftest.mjs — test kontraktu /api/v1/state (SPEC-REDESIGN-SCREENER §4, §6.1).
  *
  * Uruchomienie:
- *   node backend/state_selftest.mjs                 # na VPS (realne dane /root/data)
- *   DATA_DIR=/root/data node backend/state_selftest.mjs
+ *   node backend/state_selftest.mjs                 # na VPS (realne dane <DATA_DIR>)
+ *   DATA_DIR=<DATA_DIR> node backend/state_selftest.mjs
  *   STATE_SELFTEST_MISSING=1 ...                    # tylko sciezka "brak danych"
  *
  * Sprawdza:
@@ -111,7 +111,7 @@ ok((s.gaps || []).every(g => !String(g.engines || '').includes('forward_3h')),
    'gaps: archived forward_3h nie generuje luki danych')
 ok((s.freshness || {}).max_lag_min != null, 'freshness: max_lag_min policzony (archived pomijany)')
 
-// --- 1b. sources[] — zrodla makro z trwalego /root/data/update_status.json (R1)
+// --- 1b. sources[] — zrodla makro z trwalego <DATA_DIR>/update_status.json (R1)
 // [t_e29ce620] GEX dolaczyl do sources[] jako 5. zrodlo (Deribit, cron 7 * * * *)
 ok(Array.isArray(s.sources) && s.sources.length === 5, `sources: 5 zrodel (jest ${s.sources && s.sources.length})`)
 const SRC_NAMES = ['oi', 'marketcap', 'orderbook', 'funding', 'gex']

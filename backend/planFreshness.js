@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * planFreshness.js — BRAMKA SWIEZOSCI PLANU (karta t_e86bd958).
  *

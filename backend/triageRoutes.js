@@ -1,10 +1,12 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * triageRoutes.js — TRIAGE jako SELEKTOR przez API (karta t_878218c4)
  *
  * Cel: JEDNO źródło prawdy dla kolumny `TRIAGE` w tabeli tokenów i dla warstwy
- * obserwacji. Snapshot kandydatów produkuje `/root/triage/run_triage.py`
+ * obserwacji. Snapshot kandydatów produkuje `<REPO>/triage/run_triage.py`
  * (tryb `TRIAGE_MODE=ingest`) do tabeli `candidates` w
- * `/root/data/triage/triage.sqlite`; ten moduł tylko to CZYTA.
+ * `<DATA_DIR>/triage/triage.sqlite`; ten moduł tylko to CZYTA.
  *
  * Endpointy:
  *   GET /api/v1/triage                       — {schema_version, last_run, summary{by_tier,by_engine,by_tf,total}, candidates[≤200]}
@@ -130,7 +132,7 @@ function sectorFlowLabel(sectorZ, explicit) {
  *
  * `candidates.context` NIE niesie nazwy sektora (tylko `sector_z`), więc etykietę
  * rotacji przypisujemy po TOKENIE kandydata — mapowanie bierzemy z migawki
- * `/root/data/cache/money_flow.json` (ta sama, którą serwuje /money-flow i
+ * `<DATA_DIR>/cache/money_flow.json` (ta sama, którą serwuje /money-flow i
  * /api/v1/rotation, więc etykiety nie mogą się rozjechać). Odczyt read-only,
  * cache po (size, mtime) + TTL 60 s. Brak pliku => fallback na prog `sector_z`
  * (etykieta liczona tak samo jak dotąd) — nigdy `null` bez powodu.

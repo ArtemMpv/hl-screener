@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * spotRoutes.js — SPOT jako OSOBNY WSZECHŚWIAT (Bybit/KuCoin spot).
  *
@@ -6,9 +8,9 @@
  * `backend/stateRoutes.js` NIE zawiera już żadnego wpisu `spot_*` w `engines[]`.
  *
  * Źródła (tylko odczyt, `readOnly: true` — moduł NIGDY nie zapisuje):
- *   - gałąź A : /root/data/spot_screener/spot.sqlite    ← spot_ignition.py (branch='A', SPEC-SPOT-IGNITION-v1.3)
- *   - gałąź B : /root/data/spot_screener/spot_b.sqlite  ← spot_ignition.py (branch='B')
- *   - reversion: /root/data/spot_screener/spot_v2.sqlite ← spot_reversion.py (SPEC-SPOT-MEAN-REVERSION-v2.0)
+ *   - gałąź A : <DATA_DIR>/spot_screener/spot.sqlite    ← spot_ignition.py (branch='A', SPEC-SPOT-IGNITION-v1.3)
+ *   - gałąź B : <DATA_DIR>/spot_screener/spot_b.sqlite  ← spot_ignition.py (branch='B')
+ *   - reversion: <DATA_DIR>/spot_screener/spot_v2.sqlite ← spot_reversion.py (SPEC-SPOT-MEAN-REVERSION-v2.0)
  *
  * Endpointy:
  *   GET /api/v1/spot            — katalog tej przestrzeni (endpoints + słowniki statusów)
@@ -542,7 +544,7 @@ export function setupSpotRoutes(app) {
       cron: { ignition: CRON_IGNITION, reversion: CRON_REVERSION },
       endpoints: ENDPOINTS,
       status_vocab: STATUS_VOCAB,
-      ui: '/spot/ (nginx :3000 → /root/spot-dist)',
+      ui: '/spot/ (nginx :3000 → <REPO>/spot-dist)',
       note: 'Spot jest osobnym wszechświatem — /api/v1/state (HL) nie zawiera wpisów spot_*.',
     })
   })

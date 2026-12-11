@@ -116,7 +116,7 @@ function normCandles(raw) {
       }
       if (c && typeof c === 'object') {
         let t = Number(c.time ?? c.t ?? c.ts)
-        // /candles zwraca czas w SEKUNDACH, /root/data/*/data.json w ms
+        // /candles zwraca czas w SEKUNDACH, {DATA_DIR}/*/data.json w ms
         if (isFinite(t) && t > 0 && t < 1e11) t *= 1000
         return {
           t,

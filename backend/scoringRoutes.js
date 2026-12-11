@@ -10,10 +10,10 @@ const __dirname = path.dirname(__filename)
 // ⚠️ LEGACY / DEPRECATED (karta t_481e93a8, 2026-12-01)
 //
 // Ten moduł obsługuje STARĄ konfigurację 9 wskaźników (`scalp`/`swing`,
-// profil 'momentum' z 17.11.2026) zapisaną w `/root/data/scoring-config.json`.
+// profil 'momentum' z 17.11.2026) zapisaną w `<DATA_DIR>/scoring-config.json`.
 //
 // JEDYNYM źródłem prawdy dla konfiguracji jest od 26.11.2026:
-//     `score_config` (id = 1) w `/root/data/scoring/scoring/score.sqlite`
+//     `score_config` (id = 1) w `<DATA_DIR>/scoring/scoring/score.sqlite`
 //     → GET/POST `/api/v1/score/config`  (moduł: backend/scoreRoutes.js)
 // a jedynym kanonicznym score są osie `trend` / `extremity` / `flow`
 // z `/api/v1/score/batch` (wzór: src/axes-canonical.mjs).
@@ -27,7 +27,7 @@ const __dirname = path.dirname(__filename)
 //     więc jest zablokowane, a nie tylko „oznaczone”.
 //   • `/api/scoring/evaluate`  → 410 (było wcześniej, ACCEPT-C3).
 //
-// Gdy grep po `/root` nie znajdzie ANI JEDNEGO konsumenta GET (poza komentarzami
+// Gdy grep po `<REPO>` nie znajdzie ANI JEDNEGO konsumenta GET (poza komentarzami
 // w src/components/ModelScoringView.jsx), cały moduł można usunąć razem z plikiem
 // `scoring-config.json` — patrz audyt 2026-12-01.
 // ═══════════════════════════════════════════════════════════════════════
@@ -119,7 +119,7 @@ export function setupScoringRoutes(app) {
       error: 'not_implemented',
       endpoint: '/api/backtest/run',
       message: 'Backtest wag nie jest zaimplementowany — poprzednia wersja zwracala metryki wyliczone ze wzoru, bez danych historycznych (fabrykacja). Endpoint wylaczony.',
-      replaced_by: '/api/v1/ichimoku-rsi/plans (plan_log) + /root/data/observations/obs.sqlite',
+      replaced_by: '/api/v1/ichimoku-rsi/plans (plan_log) + <OBS_DIR>/obs.sqlite',
     })
   })
 

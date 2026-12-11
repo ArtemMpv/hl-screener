@@ -1,7 +1,9 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * observationsRoutes.js — API sekcji "Obserwacje" (SPEC-OBSERWACJE-FEED §1-§3).
  *
- * Baza: /root/data/observations/obs.sqlite (WAL) — pisze job Python
+ * Baza: <OBS_DIR>/obs.sqlite (WAL) — pisze job Python
  * (run_observations.py), czyta i dopisuje Node (ten modul).
  *
  * Endpointy:
@@ -1374,7 +1376,7 @@ const PAPER_DB_COLS = ['pnl_pct', 'net_pct', 'gross_pct']
 // silnika decyduje crontab, nie wiek wierszy: zywy silnik bez setupow tez
 // nie dopisuje pozycji).
 const PAPER_DB_TS_COLS = ['entry_ms', 'opened_ts', 'opened_utc', 'closed_utc']
-const PAPER_CRONTAB = process.env.PAPER_CRONTAB || '/var/spool/cron/crontabs/root'
+const PAPER_CRONTAB = process.env.PAPER_CRONTAB || '/var/spool/cron/crontabs<REPO>'
 const PAPER_CRON_TTL_MS = 300000
 const PAPER_HISTORICAL_LABEL = 'suma po wszystkich silnikach, w tym archiwalnych'
 let _paperDbsCache = { ts: 0, val: null }
@@ -4517,7 +4519,7 @@ async function report(req, res) {
     const data = await runReport()
     if (data) _reportCache = { ts: Date.now(), data }
   }
-  if (!_reportCache.data) return res.status(503).json({ error: 'brak raportu (uruchom /root/observations/report.py)' })
+  if (!_reportCache.data) return res.status(503).json({ error: 'brak raportu (uruchom <OBS_DIR>/report.py)' })
   res.json(_reportCache.data)
 }
 

@@ -21,7 +21,7 @@ import path from 'node:path'
 export const UNASSIGNED_KEY = 'INNE'
 export const UNASSIGNED_LABEL = 'Nieprzypisane (auto)'
 
-export function loadSectors({ dataDir = '/root/data' } = {}) {
+export function loadSectors({ dataDir = DATA_DIR } = {}) {
   const errors = []
   const sectorsPath = path.join(dataDir, 'sectors.json')
   const universePath = path.join(dataDir, 'universe.json')
@@ -120,7 +120,7 @@ export function loadSectors({ dataDir = '/root/data' } = {}) {
 // ─── Dzienny raport nieprzypisanych ──────────────────────────────────────────
 // Zapisuje <dataDir>/money_flow_unassigned.json (nadpisywany, gdy zmieni się data
 // albo lista) — czytelny „raport dnia” bez sięgania do journala.
-export function writeUnassignedDailyReport({ dataDir = '/root/data', unassigned = [], now = Date.now() } = {}) {
+export function writeUnassignedDailyReport({ dataDir = DATA_DIR, unassigned = [], now = Date.now() } = {}) {
   const file = path.join(dataDir, 'money_flow_unassigned.json')
   const date = new Date(now).toISOString().slice(0, 10)
   const tokens = [...unassigned].sort()
@@ -146,7 +146,7 @@ export function writeUnassignedDailyReport({ dataDir = '/root/data', unassigned 
 // ─── CLI (walidator) ─────────────────────────────────────────────────────────
 const invoked = process.argv[1] || ''
 if (invoked.endsWith('mf_sectors.mjs')) {
-  const dataDir = process.argv[2] || '/root/data'
+  const dataDir = process.argv[2] || DATA_DIR
   const r = loadSectors({ dataDir })
   let report = null
   if (r.unassigned.length) report = writeUnassignedDailyReport({ dataDir, unassigned: r.unassigned })

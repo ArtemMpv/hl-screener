@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """sym_profiles — silnik symulacji offline profili ryzyka A/B/C.
 
-Czyta kopie bazy obserwacji (read-only) + swiece z $HL_DATA, liczy wynik
+Czyta kopie bazy obserwacji (read-only) + swiece z <DATA_DIR>, liczy wynik
 trzech profili na TYM SAMYM setupie i zapisuje per setup per profil do
 tabeli `sym_profiles` w bazie wynikowej. Nie pisze nic do produkcji.
 

@@ -23,6 +23,11 @@ SEMANTYKA `ts` W ZRODLACH (rozne dla kazdego silnika!):
                             historia, a kandydaci pochodza z tabeli `plans`
                             (kandydat kind='plan', engine='forward_lilben').
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import json
 import os
 import re
@@ -35,16 +40,16 @@ from concurrent import futures
 import triage_data as TD
 
 ICHIMOKU_DB = os.environ.get("TRIAGE_ICHIMOKU_DB",
-                             "/root/data/ichimoku_rsi/ichimoku_rsi.sqlite")
+                             os.path.join(DATA_ROOT, "ichimoku_rsi", "ichimoku_rsi.sqlite"))
 BB_PATH = os.environ.get("TRIAGE_BB_PATH",
-                         "/root/data/bollinger_confirm/latest.json")
-BB_ENGINE = os.environ.get("TRIAGE_BB_ENGINE", "/root/bollinger_confirm/engine.py")
+                         os.path.join(DATA_ROOT, "bollinger_confirm", "latest.json"))
+BB_ENGINE = os.environ.get("TRIAGE_BB_ENGINE", os.path.join(ROOT_DIR, "bollinger_confirm", "engine.py"))
 LILBEN_DB = os.environ.get("TRIAGE_LILBEN_DB",
-                           "/root/data/forward_lilben/lb.sqlite")
+                           os.path.join(DATA_ROOT, "forward_lilben", "lb.sqlite"))
 # time_levels = JEDYNY wlasciciel poziomow/pivotow (D3, karta t_41159f34).
 # Triage tego pliku NIE liczy — tylko czyta i przenosi dalej.
 LEVELS_PATH = os.environ.get("TRIAGE_LEVELS_PATH",
-                             "/root/data/levels/levels.json")
+                             os.path.join(DATA_ROOT, "levels", "levels.json"))
 
 # ─── D5 (karta t_cc7911e0): OI / funding / rotacja NIE sa liczone w triage ───
 # Te liczby maja jednego wlasciciela i triage je tylko CZYTA (raz na przebieg):
@@ -54,7 +59,7 @@ LEVELS_PATH = os.environ.get("TRIAGE_LEVELS_PATH",
 #   * funding per token -> GET /hl-funding        (stawka godzinowa).
 # Mapa TOKEN -> SEKTOR pochodzi z `sectors.json` — tej samej taksonomii, z ktorej
 # liczy sie /api/v1/rotation (endpoint nie publikuje mapy per token).
-SECTORS_PATH = os.environ.get("TRIAGE_SECTORS_PATH", "/root/data/sectors.json")
+SECTORS_PATH = os.environ.get("TRIAGE_SECTORS_PATH", os.path.join(DATA_ROOT, "sectors.json"))
 ROTATION_PATH = "/api/v1/rotation"
 OI_SUMMARY_PATH = "/api/v1/oi/summary"
 FUNDING_PATH = "/hl-funding"

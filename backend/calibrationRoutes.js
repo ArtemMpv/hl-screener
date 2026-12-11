@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * calibrationRoutes.js — read-only raport kalibracji `signal_confidence`
  * (karta t_ec36fd0a, etap T4 triage).

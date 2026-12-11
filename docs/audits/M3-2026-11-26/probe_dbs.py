@@ -1,9 +1,13 @@
+import os as _os
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "observations"))
+
 import sqlite3, os, json
 
-DBS = ["/root/data/observations/obs.sqlite",
-       "/root/data/forward_lilben/lb.sqlite",
-       "/root/data/forward_v34/v34.sqlite",
-       "/root/data/observations/score_cache.sqlite"]
+DBS = [os.path.join(OBS_ROOT/obs.sqlite),
+       os.path.join(DATA_ROOT/forward_lilben/lb.sqlite),
+       os.path.join(DATA_ROOT/forward_v34/v34.sqlite),
+       os.path.join(OBS_ROOT/score_cache.sqlite)]
 
 for db in DBS:
     if not os.path.exists(db):

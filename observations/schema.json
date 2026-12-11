@@ -1,0 +1,51 @@
+{
+  "tags": [
+    "zgadzam_sie",
+    "nie_zgadzam_sie",
+    "za_plytko",
+    "za_pozno",
+    "inny_kierunek",
+    "czekam_na_sweep",
+    "czekam_na_close",
+    "zamknij",
+    "do_obserwacji"
+  ],
+  "statuses": [
+    "nowa",
+    "obejrzana",
+    "skomentowana",
+    "zaakceptowana",
+    "odrzucona",
+    "wygasla"
+  ],
+  "kinds": [
+    "struktura",
+    "propozycja",
+    "alert",
+    "kontekst",
+    "notatka_pm"
+  ],
+  "outcomes": [
+    "tp",
+    "sl",
+    "invalidacja",
+    "wygasla_ttl",
+    "nierozstrzygnieta"
+  ],
+  "sources": [
+    "engine",
+    "bill",
+    "pm"
+  ],
+  "quick_actions": {
+    "obejrzane": "obejrzana",
+    "zaakceptowana": "zaakceptowana",
+    "odrzucona": "odrzucona",
+    "wygasla": "wygasla"
+  },
+  "sorts": [
+    "nowe",
+    "score_q",
+    "blisko_wjjscia"
+  ]
+}

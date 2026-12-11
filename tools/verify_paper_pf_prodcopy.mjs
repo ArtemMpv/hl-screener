@@ -1,7 +1,7 @@
 /**
  * verify_paper_pf_prodcopy.mjs — weryfikacja na KOPII bazy PROD (karta t_9f345730).
  *
- * Uruchamia modul tras na kopii `/root/data/observations/obs.sqlite` i pokazuje
+ * Uruchamia modul tras na kopii `<OBS_DIR>/obs.sqlite` i pokazuje
  * PRZED/PO dla obu torow paper: PF z API, PF przeliczone z wierszy
  * /paper/positions, oraz stara (wazona size_pct) wartosc.
  *

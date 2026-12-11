@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * bollingerConfirmRoutes.js — API skanera "Bollinger confirm" (4 TF).
  *
@@ -13,13 +15,13 @@
  *    invalidation/size/position_id) sa dodatkowo twardo usuwane z odpowiedzi,
  *    nawet gdyby kiedys trafily do bazy — to skaner, nie liczy pozycji.
  *
- * Baza: /root/data/bollinger_confirm/bollinger_confirm.sqlite
+ * Baza: <DATA_DIR>/bollinger_confirm/bollinger_confirm.sqlite
  *   runs(id, ts, ts_iso, tokens_scanned, signals_n, signals_active, confirmed_n,
  *        confluence_tokens, by_tf_json, by_side_json, by_confluence_json,
  *        engine_ver, rule_version, errors_count, duration_ms, note)
  *   signals(id, run_id, ts, ts_iso, token, tf, side, price, pct_b, lower, upper,
  *        mid, consec_out, bbw, bbw_pct, confirmed, confluence_tfs, labels, status)
- * Sidecar: /root/data/bollinger_confirm/latest.json (fallback, gdy baza niedostepna)
+ * Sidecar: <DATA_DIR>/bollinger_confirm/latest.json (fallback, gdy baza niedostepna)
  */
 import fs from 'fs'
 import path from 'path'

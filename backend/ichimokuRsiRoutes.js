@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * ichimokuRsiRoutes.js — API silnika Ichimoku + RSI (multi-TF) dla Screenera.
  *
@@ -25,7 +27,7 @@
  *   wartosc z `runs` jest tez wystawiona jako `summary.confluence_tokens_runs`
  *   wlasnie po to, zeby rozbieznosc byla widoczna w jednej odpowiedzi API.
  *
- * Baza: /root/data/ichimoku_rsi/ichimoku_rsi.sqlite
+ * Baza: <DATA_DIR>/ichimoku_rsi/ichimoku_rsi.sqlite
  *   runs(id, ts_iso, duration_ms, tokens_scanned, signals_active,
  *        confluence_tokens, engine_ver, errors_count)
  *   signals(id, run_id, ts_iso, token, tf, direction, close_price, tenkan, kijun,

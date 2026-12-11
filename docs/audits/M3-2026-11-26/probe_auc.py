@@ -1,6 +1,10 @@
+import os as _os
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "observations"))
+
 import sqlite3, json, collections, statistics, os, datetime
 
-DB = "/root/data/observations/obs.sqlite"
+DB = os.path.join(OBS_ROOT/obs.sqlite)
 c = sqlite3.connect("file:" + DB + "?mode=ro", uri=True)
 c.row_factory = sqlite3.Row
 rows = [dict(r) for r in c.execute("select * from observations")]
@@ -82,7 +86,7 @@ test("unmitigated", lambda r: 1.0 if ctx(r).get("unmitigated") else 0.0, res)
 
 # also R-weighted (does axis rank R?)
 print("\n-- check forward_* data availability --")
-for d in sorted(os.listdir("/root/data")):
-    p = os.path.join("/root/data", d)
+for d in sorted(os.listdir(os.path.join(DATA_ROOT))):
+    p = os.path.join(os.path.join(DATA_ROOT), d)
     if os.path.isdir(p) and d.startswith("forward"):
         print("  ", d, os.listdir(p)[:6])

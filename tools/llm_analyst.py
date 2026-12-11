@@ -19,6 +19,11 @@ ZASADY:
   * Zero platnych modeli: packet (deepseek-v4-1-flash) -> runcrate (DeepSeek-V4.1-Flash).
 """
 
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 from __future__ import annotations
 
 import argparse
@@ -33,8 +38,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 # ---------------------------------------------------------------- konfiguracja
 
-OBS_DB = "/root/data/observations/obs.sqlite"
-VPS_HOST = os.environ.get("VPS_HOST", "localhost")
+OBS_DB = os.path.join(DATA_ROOT, "observations", "obs.sqlite")
+VPS_HOST = os.environ.get("HL_VPS_HOST", "http://127.0.0.1:54450")
 VPS_USER = "root"
 WORK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "llm_analyst_work.json")
 
@@ -439,7 +444,7 @@ APPLY_CODE = r'''
 import json, sqlite3, os, time, shutil
 db = "@@DB@@"
 payload_path = "/tmp/llm_apply_payload.json"
-backup_path = "/root/data/observations/llm_ctx_backup.json"
+backup_path = os.path.join(DATA_ROOT, "observations", "llm_ctx_backup.json")
 payload = json.load(open(payload_path, encoding="utf-8"))
 
 con = sqlite3.connect(db)

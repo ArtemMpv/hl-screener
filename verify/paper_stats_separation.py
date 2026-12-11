@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """KONTROLA: /api/v1/paper/stats NIE mieszka zywego toru paper z archiwum silnikow.
 
@@ -11,7 +12,7 @@ Karta t_84b77d4f. Sprawdza trzy rzeczy na ZYWYM API:
 
 Usage:
     python3 verify/paper_stats_separation.py http://localhost:3000
-    python3 verify/paper_stats_separation.py ' + UI + '
+    python3 verify/paper_stats_separation.py os.environ.get("HL_VPS_UI", "http://127.0.0.1:3000")
 Exit code 0 = PASS, 1 = FAIL (nadaje sie do crona/system_accept).
 """
 import json

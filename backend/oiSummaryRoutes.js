@@ -12,7 +12,7 @@
 //   • SZERWER czyta TYLKO migawkę <dataDir>/cache/oi_summary.json (23 KB, ~1 ms)
 //     i trzyma ją w pamięci, dopóki nie zmieni się mtime pliku. Żadnego parsowania
 //     131 MB w procesie serwera → brak blokowania event loopa.
-//   • PRECOMPUTE (osobny proces, cron */5: /root/precompute_snapshots.mjs) woła
+//   • PRECOMPUTE (osobny proces, cron */5: <REPO>/precompute_snapshots.mjs) woła
 //     `refreshOiSummary()` z tego modułu → liczy 179 plików i zapisuje migawkę
 //     atomowo (tmp+rename). Ciężka praca dzieje się POZA serwerem.
 //

@@ -5,13 +5,18 @@
 Dwa przebiegi w jednym procesie, sekundy po sobie — te same pliki zrodlowe,
 ten sam stan rynku. Roznica = tylko kod. Dowod DoD: score_q identyczny.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import importlib.util
 import json
 import sys
 
 OLD_PATH = sys.argv[1] if len(sys.argv) > 1 else \
-    "/root/backups/confluence-20261130-1423/triage_ingest.py"
-sys.path.insert(0, "/root/triage")
+    os.path.join(ROOT_DIR, "backups", "confluence-20261130-1423", "triage_ingest.py")
+sys.path.insert(0, os.path.join(ROOT_DIR, "triage"))
 import triage_core as TC          # noqa: E402
 
 NEW = __import__("triage_ingest")

@@ -1,0 +1,43 @@
+{
+  "registry_version": "2026-12-03.1",
+  "updated_utc": "2026-12-03T17:40:00Z",
+  "note": "Rejestr wersji regul (karta t_536920d6). Wersja kazdej reguly jest zapisywana w context_json nowych obserwacji i pozycji pod kluczem 'rules'.",
+  "rules": {
+    "t2_gate": {
+      "version": "2026-12-01.1",
+      "date": "2026-12-01",
+      "source": "/root/triage/triage_core.py",
+      "desc": "T2 = top 2% przebiegu + score>=45; T1 = kolejne top 10% + score>=40 (INGEST_T2_SCORE/INGEST_T1_SCORE/INGEST_T2_PCT)"
+    },
+    "regime_fit": {
+      "version": "2026-12-01.1",
+      "date": "2026-12-01",
+      "source": "/root/triage/triage_core.py:score_from_sources",
+      "desc": "+15 dla strony zgodnej z regime_dir (regime_dir=SHORT gdy regime==RISK-OFF, inaczej LONG), 0 dla przeciwnej"
+    },
+    "paper_kinds": {
+      "version": "2026-11-30.1",
+      "date": "2026-11-30",
+      "source": "/root/observations/run_observations.py:PAPER_KINDS",
+      "desc": "PAPER_KINDS=('alert',) - tor paper wchodzi tylko przez kind='alert' (T2)"
+    },
+    "geometry_sanity": {
+      "version": "2026-12-02.1",
+      "date": "2026-12-02",
+      "source": "/root/observations/geometry_sanity.py",
+      "desc": "sanity geometrii TP/SL (ATR) + enforce_geom_tier (RR_tp1<1.0 -> degradacja T2)"
+    },
+    "min_score_by_tf": {
+      "version": "2026-12-03.1",
+      "date": "2026-12-03",
+      "source": "/root/observations/run_observations.py:REVIEW_QUEUE_MIN_SCORE_BY_TF_DEFAULT",
+      "desc": "prog kolejki review per TF: '3h:60' (env REVIEW_QUEUE_MIN_SCORE_BY_TF)"
+    },
+    "outcome_counter": {
+      "version": "2026-12-01.1",
+      "date": "2026-12-01",
+      "source": "/root/observations/build_outcome_v2.py",
+      "desc": "licznik outcome_v2 (tabela obs_outcome_v2); do tego zadania liczymy PF/WR tylko na outcome_v2"
+    }
+  }
+}

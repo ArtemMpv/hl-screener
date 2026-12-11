@@ -1,6 +1,9 @@
+import os as _os
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "observations"))
+
 import sqlite3, json, collections, statistics
 
-DB = "/root/data/observations/obs.sqlite"
+DB = os.path.join(OBS_ROOT/obs.sqlite)
 c = sqlite3.connect("file:" + DB + "?mode=ro", uri=True)
 c.row_factory = sqlite3.Row
 rows = [dict(r) for r in c.execute("select * from observations")]

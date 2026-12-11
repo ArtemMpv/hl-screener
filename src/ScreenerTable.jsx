@@ -772,7 +772,7 @@ function ScreenerTable({ tokens, filter = 'all', sortBy, sortAsc, onSort, scorin
   const [loadingDivergence, setLoadingDivergence] = useState({})
   const [kronosPredictions, setKronosPredictions] = useState({})
   // === TRIAGE (SPEC-TRIAGE-SYGNALOW §5): mapa score_q / triage_tier per token ===
-  // Snapshot generuje /root/triage/run_triage.py (cron), frontend tylko czyta.
+  // Snapshot generuje {REPO}/triage/run_triage.py (cron), frontend tylko czyta.
   const [triageMap, setTriageMap] = useState({})
   const [triageMeta, setTriageMeta] = useState(null)
   // === PAPER (karta t_046b9fdd): mapa pozycji per token z JEDNEGO payloadu ===

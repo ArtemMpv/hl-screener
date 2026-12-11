@@ -14,13 +14,22 @@ dist_backups_local/
 # dane runtime (nie wersjonujemy: bazy, cache, historie)
 data/
 cache/
-observations/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
 *.db
 *.db-shm
 *.db-wal
+
+# observations/ to KOD ZRODLOWY (plan_core, soft_rules, geometry_sanity, run_observations).
+# Ignorujemy tylko dane runtime i raporty wygenerowane, nie kod.
+observations/__pycache__/
+observations/measure_reports/
+observations/*.sqlite
+observations/*.db
+observations/*.log
+observations/_*
+observations/*.json.gz
 
 # backupy i smieci
 .backups/

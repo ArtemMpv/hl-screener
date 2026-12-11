@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Patch /root/server.js: import + setupTriageRoutes(app) — DWIE linie, nic wiecej.
+"""Patch <REPO>/server.js: import + setupTriageRoutes(app) — DWIE linie, nic wiecej.
 
 Bramki (karta t_878218c4):
   * mtime server.js >= 15 min (kolizja z AUTO-UPDATE-ALL/SPOT rozwiazana zaleznoscia karty),
   * oczekiwany md5 pliku (jesli inny — ktos edytowal, STOP),
   * idempotencja: jesli setupTriageRoutes juz jest, nic nie rob,
-  * atomowy zapis tmp + os.replace, backup do /root/backups/server-triage-api-<TS>/.
+  * atomowy zapis tmp + os.replace, backup do <REPO>/backups/server-triage-api-<TS>/.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import hashlib
 import os
 import shutil
@@ -15,7 +20,7 @@ import sys
 import tempfile
 import time
 
-SERVER = "/root/server.js"
+SERVER = os.path.join(ROOT_DIR, "server.js")
 EXPECT_MD5 = sys.argv[1] if len(sys.argv) > 1 else None
 MIN_AGE_S = 15 * 60
 MAX_AGE_WARN_S = 6 * 3600
@@ -73,12 +78,12 @@ if added != 2:
     die("dodano %d linii zamiast 2" % added)
 
 ts = time.strftime("%Y%m%d-%H%M%S")
-bdir = "/root/backups/server-triage-api-" + ts
+bdir = os.path.join(ROOT_DIR, "backups", "server-triage-api-") + ts
 os.makedirs(bdir, exist_ok=True)
 shutil.copy2(SERVER, os.path.join(bdir, "server.js"))
 print("backup:", os.path.join(bdir, "server.js"))
 
-fd, tmp = tempfile.mkstemp(dir="/root", prefix=".server.js.triage-", suffix=".mjs")
+fd, tmp = tempfile.mkstemp(dir=ROOT_DIR, prefix=".server.js.triage-", suffix=".mjs")
 with os.fdopen(fd, "w", encoding="utf-8") as f:
     f.write(new)
 os.chmod(tmp, 0o644)

@@ -4,13 +4,13 @@
 // JEDYNE ŹRÓDŁO PRAWDY dla wzorów trend / extremity / flow (karta t_481e93a8).
 //
 // Ten plik jest importowany przez OBIE strony:
-//   • serwer:    /root/scoring/axes.mjs  → re-eksport z tego pliku
+//   • serwer:    <REPO>/scoring/axes.mjs  → re-eksport z tego pliku
 //                (refresh.mjs → computeAxes(), score_cache.mjs → aggregate())
 //   • klient:    src/scoringCore.js     → calcThreeAxes() = adapter + computeAxes()
 //
 // Dlatego NIE WOLNO kopiować tych wzorów nigdzie indziej. Jeśli wzór musi się
 // zmienić — zmienia się TUTAJ, a zgodność serwer↔klient pilnuje
-// /root/verify/axes_parity.mjs (grid wejść + 179 tokenów × 4 TF z PROD).
+// <REPO>/verify/axes_parity.mjs (grid wejść + 179 tokenów × 4 TF z PROD).
 //
 // CZYSTA MATEMATYKA, ZERO I/O. Ten plik nie dotyka dysku, bazy ani HTTP.
 //

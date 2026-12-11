@@ -1,6 +1,9 @@
+import os as _os
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "data"))
+
 import sqlite3, os, collections, statistics, json
 
-p = "/root/data/scoring/score.sqlite"
+p = os.path.join(DATA_ROOT/scoring/score.sqlite)
 print("exists:", os.path.exists(p), os.path.getsize(p) if os.path.exists(p) else 0)
 c = sqlite3.connect("file:" + p + "?mode=ro", uri=True)
 print("tables:", [r[0] for r in c.execute("select name from sqlite_master where type='table'")])

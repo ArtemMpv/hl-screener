@@ -869,7 +869,7 @@ export function App() {
   // Logika bez zmian: POST /generate-report + polling /report-status.
   async function handleGenerateReport() {
     const api = window.location.origin?.replace(':3000', ':54450') || `${API_BACKEND}`
-    if (!confirm('Generuję raport z tokenami HL na serwerze. Będzie dostępny w /root/reports/ Zgadzasz się?')) return
+    if (!confirm('Generuję raport z tokenami HL na serwerze. Będzie dostępny w {REPO}/reports/ Zgadzasz się?')) return
     setStatus('📄 Raport: Uruchamianie workera...')
     const res = await fetch(api + '/generate-report', { method: 'POST' }).then(r => r.json()).catch(() => ({}))
     if (!res.jobId) { alert('Błąd: ' + (res.error || 'brak jobId')); return }
@@ -881,7 +881,7 @@ export function App() {
         setTimeout(checkStatus, 2000)
       } else if (st.status === 'done') {
         setStatus(`📄 Raport: GOTOWY — ${st.filename}`)
-        alert('Raport wygenerowany: ' + st.filename + '\nZapisany na serwerze w /root/reports/')
+        alert('Raport wygenerowany: ' + st.filename + '\nZapisany na serwerze w {REPO}/reports/')
       } else {
         alert('Błąd raportu: ' + st.status)
       }
@@ -1117,7 +1117,7 @@ export function App() {
             {/* pasek narzędzi: RAPORT (dawniej w nagłówku) — funkcja bez zmian */}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '8px 10px 0' }}>
               <button onClick={handleGenerateReport}
-                title="Generuje raport z tokenami HL na serwerze (/root/reports/)"
+                title="Generuje raport z tokenami HL na serwerze ({REPO}/reports/)"
                 style={{ ...styles.btnBlue, fontSize: 11, padding: '3px 10px' }}>
                 📄 Raport
               </button>

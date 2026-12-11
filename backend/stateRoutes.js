@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * stateRoutes.js — kontrakt danych pod pasek STANU
  * (SPEC-REDESIGN-SCREENER §3.1 StatusStrip, §4 Agent-friendly, §6.1 „zero -").
@@ -14,13 +16,13 @@
  *    (node:sqlite), nie zapisuje niczego, nie zmienia logiki silnikow/scoringu.
  *
  * Zrodla (realne, zmierzone 26.11 na VPS):
- *  - breadth: /root/data/<T>/perp/hyperliquid/{1d,1h}/data.json (196 perpow HL),
- *  - silniki: tabele `runs` / `scans` w /root/data/<silnik>/*.sqlite + MD5 plikow .py,
+ *  - breadth: <DATA_DIR>/<T>/perp/hyperliquid/{1d,1h}/data.json (196 perpow HL),
+ *  - silniki: tabele `runs` / `scans` w <DATA_DIR>/<silnik>/*.sqlite + MD5 plikow .py,
  *  - triage: `candidates` (MAX(ts) w SEKUNDACH) ma pierwszenstwo przed `runs`, bo od
  *    30.11.2026 cron chodzi w `TRIAGE_MODE=ingest`, ktory nie dopisuje wiersza do `runs`
  *    (pole `last_run_source` mowi, z ktorej tabeli policzono wiek),
- *  - alerty: /root/data/triage/triage.sqlite (tabela alerts, dry-run),
- *  - obserwacje: /root/data/observations/obs.sqlite (obs_status).
+ *  - alerty: <DATA_DIR>/triage/triage.sqlite (tabela alerts, dry-run),
+ *  - obserwacje: <OBS_DIR>/obs.sqlite (obs_status).
  */
 import fs from 'fs'
 import path from 'path'
@@ -87,12 +89,12 @@ const ENGINE_DEFS = [
     db: 'observations/obs.sqlite', table: null, cron: '32 * * * *', interval_min: 60 },
   // [WYDZIELONE 2026-11-30, karta t_b0d08565] Spot NIE nalezy do HL Screenera.
   // spot_ignition / spot_reversion maja wlasne API: backend/spotRoutes.js (/api/v1/spot/*)
-  // i wlasna aplikacje (nginx /spot/ -> /root/spot-dist). Rejestr HL ich NIE zawiera.
+  // i wlasna aplikacje (nginx /spot/ -> <REPO>/spot-dist). Rejestr HL ich NIE zawiera.
 ]
 
 /**
  * Rejestr JOBOW CRON (karta t_ca1693c8) — kazdy wpis MUSI miec linie `start`/`end`
- * w journalu (`/root/data/cron_log/journal.jsonl`). `interval_min` = rytm crona,
+ * w journalu (`<DATA_DIR>/cron_log/journal.jsonl`). `interval_min` = rytm crona,
  * prog `stale` = 2x interwal. `engine` wiaze job z wpisem w `engines[]`.
  * Dodatkowe joby (testy, joby ad-hoc) mozna dopisac w `<CRON_LOG_DIR>/jobs_extra.json`.
  */
@@ -826,7 +828,7 @@ function observationsCounts() {
  * i dopoki nie mial crona, byl zamrozonym snapshotem: 244 rozliczenia zapisane
  * po snapshocie byly niewidoczne dla raportow, `setup_confidence.py` i bramek
  * pomiarowych. Job `build_outcome_v2` (cron 40 * * * *) pisze po kazdym przebiegu
- * `/root/data/module_report/outcome_v2_refresh.json`; tutaj tylko go CZYTAMY.
+ * `<DATA_DIR>/module_report/outcome_v2_refresh.json`; tutaj tylko go CZYTAMY.
  *
  * `stale` gdy snapshot starszy niz 90 min (1,5x rytm crona) — NIE blokuje
  * odpowiedzi, tylko mowi prawde o wieku danych.
@@ -925,7 +927,7 @@ function computeGaps(breadthRes, engines, now, jobs = []) {
 // ------------------------------------------------------------------ sources (makro, R1)
 /**
  * Zrodla makro (oi/marketcap/orderbook/funding) z trwalego pliku
- * `/root/data/update_status.json` (tworzony przez backend/snapshotRoutes.js).
+ * `<DATA_DIR>/update_status.json` (tworzony przez backend/snapshotRoutes.js).
  * Progi jak w engineSnapshot(): ok <= 2 x interval_min, dalej stale,
  * brak wpisu/pliku => 'brak danych' + missing_reason (NIGDY "-").
  */
@@ -975,7 +977,7 @@ function buildSources(now) {
  * jest pelnoprawnym zrodlem w `sources[]`: status `ok` TYLKO gdy oba aktywa sa
  * mlodsze niz GEX_STALE_H (domyslnie 6 h) I ostatni przebieg joba = ok.
  *
- * Zrodla: /root/data/gex_live/latest.json (dane) + /root/data/gex_live/status.json (przebieg).
+ * Zrodla: <DATA_DIR>/gex_live/latest.json (dane) + <DATA_DIR>/gex_live/status.json (przebieg).
  */
 const GEX_STALE_H = Number(process.env.GEX_STALE_HOURS || 6)
 const GEX_LIVE_DIR = path.join(DATA_DIR, 'gex_live')
@@ -1220,7 +1222,7 @@ const ENDPOINTS = [
   { method: 'POST', path: '/snapshot/marketcap', desc: 'snapshot market cap (cron */15 min, bulk CoinGecko)' },
   { method: 'POST', path: '/snapshot/orderbook', desc: 'snapshot orderbook (cron 5 * * * *)' },
   { method: 'POST', path: '/snapshot/funding', desc: 'snapshot funding (cron 5 * * * *, HL fundingHistory)' },
-  { method: 'GET', path: '/snapshot/status', desc: 'trwaly status kolektora (/root/data/update_status.json)' },
+  { method: 'GET', path: '/snapshot/status', desc: 'trwaly status kolektora (<DATA_DIR>/update_status.json)' },
   { method: 'GET', path: '/update-all-status', desc: 'postep UPDATE ALL + trwaly last_ok/last_error/sources[]' },
   { method: 'GET', path: '/observations', desc: 'lista obserwacji + filtry' },
   { method: 'GET', path: '/observations/counts', desc: 'liczniki obserwacji' },
@@ -1233,7 +1235,7 @@ export function setupStateRoutes(app) {
     res.json({
       service: SERVICE,
       version: API_VERSION,
-      description: 'HL Screener — API. UI zyje na porcie 3000 (nginx → /root/dist).',
+      description: 'HL Screener — API. UI zyje na porcie 3000 (nginx → <REPO>/dist).',
       ui: `http://${req.headers.host ? req.headers.host.replace(/:\d+$/, ':3000') : (process.env.UI_PUBLIC_ORIGIN || 'localhost:3000')}`,
       endpoints: ENDPOINTS,
       docs: [

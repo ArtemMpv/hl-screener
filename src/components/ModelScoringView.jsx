@@ -10,7 +10,7 @@ import { THREE_AXES_PRESETS, calcProfileScore } from '../scoringEngine.js'
  *     Teraz czytamy gotowe osie z JEDNEGO źródła prawdy: `/api/v1/score/batch`
  *     (dokładnie te liczby, które widzi Tabela tokenów w kolumnach
  *     Trend/Extremity/Flow). Zero przeliczania po stronie UI.
- *  2. Lista tokenów = `/tokens` (= /root/data/universe.json, 179), a nie
+ *  2. Lista tokenów = `/tokens` (= {DATA_DIR}/universe.json, 179), a nie
  *     cały zbiór z bazy (196 z historycznymi/delistowanymi spoza uniwersum).
  *  3. „Zapisz Profil (API)" leciało na /api/scoring/config (wymaga `indicators`
  *     z 9-wskaźnikowego configu) → HTTP 400. Teraz własny endpoint
@@ -173,7 +173,7 @@ export function ModelScoringView({
       const data = await res.json().catch(() => ({}))
       if (res.ok && data.ok) {
         setSavedAt(data.config?.updatedAt || new Date().toISOString())
-        setSaveStatus('✅ Zapisano profil 3 osi na serwerze (/root/data/axes-profile.json)')
+        setSaveStatus('✅ Zapisano profil 3 osi na serwerze ({DATA_DIR}/axes-profile.json)')
       } else {
         setSaveStatus('❌ Błąd zapisu (HTTP ' + res.status + '): ' + (data.error || res.statusText))
       }
@@ -243,7 +243,7 @@ export function ModelScoringView({
               style={saving ? uiStyles.btnActionGray : uiStyles.btnActionBlue}
               onClick={saveToServer}
               disabled={saving}
-              title="Zapisuje profil 3 osi do /root/data/axes-profile.json (POST /api/scoring/axes-profile)"
+              title="Zapisuje profil 3 osi do {DATA_DIR}/axes-profile.json (POST /api/scoring/axes-profile)"
             >
               💾 Zapisz Profil (API)
             </button>
@@ -419,7 +419,7 @@ export function ModelScoringView({
               bez ani jednej świecy historycznej. To była fabrykacja, nie pomiar.
               <div style={{ marginTop: 6 }}>
                 Realna skuteczność: <code>/api/v1/ichimoku-rsi/plans</code> (plan_log)
-                i <code>/root/data/observations/obs.sqlite</code>.
+                i <code>{OBS_DIR}/obs.sqlite</code>.
               </div>
             </div>
           </div>

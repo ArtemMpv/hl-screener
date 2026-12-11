@@ -23,6 +23,11 @@ per etap, per TF, plus liczba KLASTRÓW i podzial H1/H2.
 Uniwersum i swiece sa tylko CZYTANE. Zero zmian w silnikach.
 Uzycie:  python3 replay_t2.py [--tf 4h,1d] [--days 180] [--limit N] [--workers 4]
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import argparse
 import json
 import os
@@ -36,10 +41,10 @@ import numpy as np
 import triage_core as TC
 import triage_data as TD
 
-sys.path.insert(0, "/root/research/lil_ben/pb")
+sys.path.insert(0, os.path.join(ROOT_DIR, "research", "lil_ben", "pb"))
 import lb_context as LB
 
-TRIAGE_DIR = os.environ.get("TRIAGE_DIR", "/root/data/triage")
+TRIAGE_DIR = os.environ.get("TRIAGE_DIR", os.path.join(DATA_ROOT, "triage"))
 DB_PATH = os.path.join(TRIAGE_DIR, "triage.sqlite")
 OUT = os.path.join(TRIAGE_DIR, "replay_t2.json")
 FEE_SIDE = 0.00045          # HL taker 0,045% — na strone

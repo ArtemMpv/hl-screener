@@ -6,10 +6,10 @@ system_accept.py — narzędzie ODBIORU systemu HL Screener (24 bramki).
 Zasady:
   * READ-ONLY wobec produkcji: żadnych zapisów do silników, server.js, dist/,
     baz ani data/*/perp/**. Bazy otwierane wyłącznie `mode=ro`.
-  * Zapisuje wyłącznie do /root/verify/:
-        - /root/verify/out/accept.json
-        - /root/verify/out/SYSTEM-ACCEPT-<YYYYMMDD-HHMM>.md
-        - /root/verify/baseline.md5        (tylko przy pierwszym uruchomieniu)
+  * Zapisuje wyłącznie do <REPO>/verify/:
+        - <REPO>/verify/out/accept.json
+        - <REPO>/verify/out/SYSTEM-ACCEPT-<YYYYMMDD-HHMM>.md
+        - <REPO>/verify/baseline.md5        (tylko przy pierwszym uruchomieniu)
   * Kod wyjścia 0 TYLKO gdy wszystkie bramki = PASS (FAIL/SKIP ⇒ 1).
   * Każda bramka zwraca zmierzoną wartość w `evidence` (nie opis).
 
@@ -18,10 +18,15 @@ E1-E2 (obserwacje), F1-F2 (paper), G1-G2 (kontekst), H1-H2 (API),
 I1-I3 (UI, tylko --with-ui), J1-J2 (rollback).
 
 Użycie:
-    python3 /root/verify/system_accept.py              # tabela + raport + accept.json
-    python3 /root/verify/system_accept.py --json       # + blok JSON na stdout
-    python3 /root/verify/system_accept.py --with-ui    # bramki I1-I3 przez headless CDP
+    python3 <REPO>/verify/system_accept.py              # tabela + raport + accept.json
+    python3 <REPO>/verify/system_accept.py --json       # + blok JSON na stdout
+    python3 <REPO>/verify/system_accept.py --with-ui    # bramki I1-I3 przez headless CDP
 """
+
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
 
 import argparse
 import base64
@@ -45,7 +50,7 @@ from datetime import datetime, timezone
 VERSION = "1.1.0"
 API = os.environ.get("ACCEPT_API", "http://127.0.0.1:54450")
 UI = os.environ.get("ACCEPT_UI", "http://127.0.0.1:3000")
-ROOT = os.environ.get("ACCEPT_ROOT", "/root")
+ROOT = os.environ.get("ACCEPT_ROOT", ROOT_DIR)
 DATA_DIR = os.path.join(ROOT, "data")
 VERIFY_DIR = os.path.join(ROOT, "verify")
 OUT_DIR = os.path.join(VERIFY_DIR, "out")
@@ -548,7 +553,7 @@ def gate_C2():
 
 
 def gate_C3():
-    """grep scalpScore|swingScore w /root/backend/*.js == 0."""
+    """grep scalpScore|swingScore w <REPO>/backend/*.js == 0."""
     files = sorted(glob.glob(os.path.join(ROOT, "backend", "*.js")))
     per, total = {}, 0
     for f in files:
@@ -564,7 +569,7 @@ def gate_C3():
     ok = total == 0 and bool(files)
     ev = "pliki %d · trafień scalpScore|swingScore: %d%s" % (
         len(files), total, (" · " + ", ".join("%s=%d" % kv for kv in per.items())) if per else "")
-    return gate("C3", "Brak scalpScore/swingScore w /root/backend/*.js",
+    return gate("C3", "Brak scalpScore/swingScore w <REPO>/backend/*.js",
                 "PASS" if ok else "FAIL", ev)
 
 
@@ -578,7 +583,7 @@ def gate_D1():
     env = dict(os.environ, TRIAGE_MODE="ingest")
     t0 = time.perf_counter()
     try:
-        cp = subprocess.run(["/root/venv_div/bin/python", script, "--dry"],
+        cp = subprocess.run([os.path.join(ROOT_DIR, "venv_div", "bin", "python"), script, "--dry"],
                             capture_output=True, text=True, timeout=180, env=env,
                             cwd=os.path.join(ROOT, "triage"))
     except Exception as e:
@@ -1219,7 +1224,7 @@ def gate_I(with_ui, cache):
 
 # ------------------------------------------------------------ J. ROLLBACK
 def gate_J1():
-    """≥1 świeży /root/backups/server.js.* i ≥1 /root/dist_backups/dist_* (7 dni)."""
+    """≥1 świeży <REPO>/backups/server.js.* i ≥1 <REPO>/dist_backups/dist_* (7 dni)."""
     week = 7 * 86400
     t = time.time()
     srv = []

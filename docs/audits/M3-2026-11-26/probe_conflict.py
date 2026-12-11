@@ -1,7 +1,11 @@
+import os as _os
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "observations"))
+
 import sqlite3, json, collections, statistics, os
 
-OBS = "/root/data/observations/obs.sqlite"
-SC = "/root/data/scoring/score.sqlite"
+OBS = os.path.join(OBS_ROOT/obs.sqlite)
+SC = os.path.join(DATA_ROOT/scoring/score.sqlite)
 
 o = sqlite3.connect("file:" + OBS + "?mode=ro", uri=True)
 o.row_factory = sqlite3.Row

@@ -9,12 +9,17 @@ Raz na przebieg, z PELNEGO uniwersum HL perp:
   4) symulacja tlumienia (cooldown/cap/klaster/ciche godziny) — BEZ WYSYLKI
 
 Zero zmian w silnikach produkcyjnych: tylko odczyt ich baz (provenance)
-i zapis do wlasnej bazy /root/data/triage/triage.sqlite.
+i zapis do wlasnej bazy <DATA_DIR>/triage/triage.sqlite.
 
 Uzycie:
   python3 run_triage.py            # przebieg + zapis
   python3 run_triage.py --dry      # bez zapisu, wypisuje podsumowanie
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import argparse
 import json
 import os
@@ -38,7 +43,7 @@ MODE = os.environ.get("TRIAGE_MODE", "ingest").strip().lower()
 LEGACY_WARNING = "UWAGA: tryb legacy, nie produkcyjny"
 SCHEMA_V2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema_v2.sql")
 
-TRIAGE_DIR = os.environ.get("TRIAGE_DIR", "/root/data/triage")
+TRIAGE_DIR = os.environ.get("TRIAGE_DIR", os.path.join(DATA_ROOT, "triage"))
 DB_PATH = os.path.join(TRIAGE_DIR, "triage.sqlite")
 LATEST = os.path.join(TRIAGE_DIR, "latest.json")
 DIST = os.path.join(TRIAGE_DIR, "distribution.json")
@@ -129,10 +134,10 @@ def engine_signals(now_ms, hours=48):
     """Ostatnie pozycje/sygnaly z zywych silnikow (token -> opis)."""
     out = {}
     specs = [
-        ("v31", "/root/data/forward_v31/v31.sqlite", "1h"),
-        ("lilben", "/root/data/forward_lilben/lb.sqlite", "2h"),
-        ("v33", "/root/data/forward_v33/v33.sqlite", None),
-        ("3h", "/root/data/forward_3h/v3h.sqlite", "3h"),
+        ("v31", os.path.join(DATA_ROOT, "forward_v31", "v31.sqlite"), "1h"),
+        ("lilben", os.path.join(DATA_ROOT, "forward_lilben", "lb.sqlite"), "2h"),
+        ("v33", os.path.join(DATA_ROOT, "forward_v33", "v33.sqlite"), None),
+        ("3h", os.path.join(DATA_ROOT, "forward_3h", "v3h.sqlite"), "3h"),
     ]
     cutoff = now_ms - hours * 3600 * 1000
     for name, path, tf in specs:
@@ -312,7 +317,7 @@ def TC_LB(token, a, i, side, entry, atr):
     """Import lb_context (modul Lil Bena, paper-only) z zabezpieczeniem."""
     global _LB
     if _LB is None:
-        sys.path.insert(0, "/root/research/lil_ben/pb")
+        sys.path.insert(0, os.path.join(ROOT_DIR, "research", "lil_ben", "pb"))
         import lb_context as m
         _LB = m
     try:
@@ -938,8 +943,8 @@ def load_stage_stats():
 def token_history(token, limit=5):
     """Ostatnie sygnaly tego tokenu z baz silnikow (z wynikiem)."""
     out = []
-    spec = [("lilben", "/root/data/forward_lilben/lb.sqlite"),
-            ("v31", "/root/data/forward_v31/v31.sqlite")]
+    spec = [("lilben", os.path.join(DATA_ROOT, "forward_lilben", "lb.sqlite")),
+            ("v31", os.path.join(DATA_ROOT, "forward_v31", "v31.sqlite"))]
     for name, path in spec:
         if not os.path.exists(path):
             continue

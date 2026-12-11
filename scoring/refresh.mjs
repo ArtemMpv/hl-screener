@@ -8,7 +8,7 @@
 // ten skrypt ich NIE zapisuje (wartości w bazie zostają nietknięte).
 //
 // ŹRÓDŁO DANYCH: bezpośrednio pliki świec
-//   /root/data/<TOKEN>/perp/hyperliquid/<tf>/data.json
+//   <DATA_DIR>/<TOKEN>/perp/hyperliquid/<tf>/data.json
 //   format wpisu: [ts_ms, open, high, low, close, volume, forming]
 // Czytamy ogon pliku (ostatnie ~1100 wpisów), ODRZUCAMY `forming == 1`
 // i liczymy wskaźniki wyłącznie na świecach ZAMKNIĘTYCH.
@@ -23,7 +23,7 @@
 //   volSma20 / volStd20 — z 20 ostatnich zamkniętych wolumenów (z bieżącym)
 // Osie liczy `computeAxes()` z `axes.mjs` (czysta funkcja, zero I/O).
 //
-// UNIWERSUM: iterujemy po `/root/data/universe.json` (179 tokenów). Wiersze
+// UNIWERSUM: iterujemy po `<DATA_DIR>/universe.json` (179 tokenów). Wiersze
 // tokenów spoza listy są usuwane z `score_cache` (DELETE … NOT IN), żeby
 // `GET /api/v1/score/status` pokazywał 179, a nie 196.
 //
@@ -33,7 +33,7 @@
 //   node scoring/refresh.mjs --changed-only  # tylko TF, których świeca (lub osie) się zmieniły
 //   node scoring/refresh.mjs --dry-run       # nic nie zapisuje
 //
-// Env: SCORE_DB (baza), HL_DATA (/root/data)
+// Env: SCORE_DB (baza), HL_DATA (<DATA_DIR>)
 // ═══════════════════════════════════════════════════════════════════
 
 import fs from 'node:fs';
@@ -53,7 +53,7 @@ import {
 } from './score_cache.mjs';
 import { computeAxes } from './axes.mjs';
 
-const DATA_DIR = process.env.HL_DATA || '/root/data';
+const DATA_DIR = process.env.HL_DATA || DATA_DIR;
 const DB_PATH = process.env.SCORE_DB || DEFAULT_DB_PATH;
 const TFS = ['15m', '1h', '3h', '1d'];
 
@@ -261,7 +261,7 @@ function hasData(token) {
 }
 
 /**
- * Lista tokenów do policzenia = `/root/data/universe.json` (jedno źródło prawdy).
+ * Lista tokenów do policzenia = `<DATA_DIR>/universe.json` (jedno źródło prawdy).
  * Fallback (brak pliku) = skan katalogów, tylko z ostrzeżeniem w logu.
  */
 export function listTokens() {

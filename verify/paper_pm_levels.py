@@ -19,8 +19,8 @@ Sprawdza to, co widzi czlowiek/konsument, a nie kod:
       (`open` w `tracks` = otwarte wiersze auto + artem_reviewed).
 
 Uruchomienie:
-  python3 verify/paper_pm_levels.py ' + UI + '
-  python3 verify/paper_pm_levels.py http://127.0.0.1:54450 --db /root/data/observations/obs.sqlite
+  python3 verify/paper_pm_levels.py http://127.0.0.1:3000
+  python3 verify/paper_pm_levels.py http://127.0.0.1:54450 --db <OBS_DIR>/obs.sqlite
 
 Exit 0 = PASS (wszystkie sprawdzenia), 1 = FAIL.
 """
@@ -49,7 +49,7 @@ def get(base, path):
 
 
 def main():
-    base = sys.argv[1] if len(sys.argv) > 1 else "' + UI + '"
+    base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000"
     db_path = None
     if "--db" in sys.argv:
         db_path = sys.argv[sys.argv.index("--db") + 1]

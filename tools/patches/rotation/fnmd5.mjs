@@ -1,10 +1,14 @@
 import path from 'node:path'
-// md5 ciał funkcji przepływów w /root/server.js — bramka „zero zmian matematyki".
-// Użycie: node fnmd5.js /root/server.js
+const ROOT_DIR = process.env.ROOT_DIR || path.resolve(__dirname, '..')
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT_DIR, 'data')
+const OBS_DIR = process.env.OBS_DIR || path.join(ROOT_DIR, 'observations')
+
+// md5 ciał funkcji przepływów w <REPO>/server.js — bramka „zero zmian matematyki".
+// Użycie: node fnmd5.js <REPO>/server.js
 import fs from 'fs'
 import crypto from 'crypto'
 
-const src = fs.readFileSync(process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'server.js'), 'utf-8')
+const src = fs.readFileSync(process.argv[2] || path.join(ROOT_DIR, 'server.js'), 'utf-8')
 const names = ['mfDelta', 'mfNearest', 'mfLoadSeries', 'mfVolumeWindow', 'mfVolDelta', 'mfStd', 'mfInterpret', 'mfLoadCandles']
 
 function body(name) {

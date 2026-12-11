@@ -17,6 +17,11 @@ Uzycie:
     python3 migrate_obs_plan_state.py            # DRY-RUN (nic nie zapisuje)
     python3 migrate_obs_plan_state.py --apply    # zapis + backup + md5
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import argparse
 import hashlib
 import json
@@ -26,8 +31,8 @@ import sqlite3
 import sys
 import time
 
-OBS_DB = "/root/data/observations/obs.sqlite"
-PLAN_DB = "/root/data/ichimoku_rsi/ichimoku_rsi.sqlite"
+OBS_DB = os.path.join(DATA_ROOT, "observations", "obs.sqlite")
+PLAN_DB = os.path.join(DATA_ROOT, "ichimoku_rsi", "ichimoku_rsi.sqlite")
 RESOLVED_BY = "plan_state_check"
 METHOD = "plan_state_check"
 OUTCOME = "plan_uniewazniony"

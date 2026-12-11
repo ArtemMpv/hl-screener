@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// /root/verify/score_hash_guard.mjs — test NA ŻYWYM serwisie (karta t_481e93a8).
+// <REPO>/verify/score_hash_guard.mjs — test NA ŻYWYM serwisie (karta t_481e93a8).
 //
 // Cel DoD: „Test zmiany konfiguracji /api/v1/score/config (i powrotu do default)
 // potwierdza, że /api/v1/score/batch nigdy nie zwraca pustych/wyzerowanych
@@ -8,7 +8,7 @@
 // Na końcu ZAWSZE przywraca pierwotną konfigurację (blok `finally`), więc test
 // jest bezpieczny do uruchamiania na PROD.
 //
-// Uruchomienie: node /root/verify/score_hash_guard.mjs [baseUrl]
+// Uruchomienie: node <REPO>/verify/score_hash_guard.mjs [baseUrl]
 //   baseUrl domyślnie http://127.0.0.1:54450
 // Exit: 0 = PASS, 1 = FAIL.
 

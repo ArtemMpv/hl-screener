@@ -3,8 +3,8 @@
 """live_snapshot.py — PRZED/PO: co by pokazał nowy silnik na dzisiejszym rynku.
 
 Czyta (read-only):
-  /root/data/scoring/score.sqlite   — surowe score 9 wskaźników (196 tokenów)
-  /root/data/observations/obs.sqlite — najświeższa geometria per token
+  <DATA_DIR>/scoring/score.sqlite   — surowe score 9 wskaźników (196 tokenów)
+  <OBS_DIR>/obs.sqlite — najświeższa geometria per token
 Nadaje wskaźnikom PERCENTYL w kohorcie (naprawa braku normalizacji) i liczy
 conviction_pct silnikiem z ctx_config.json. Nic nie zapisuje do baz.
 """
@@ -26,7 +26,7 @@ W = {"15m": 1, "1h": 2, "3h": 3, "1d": 5}
 
 
 def score_map():
-    c = sqlite3.connect("file:/root/data/scoring/score.sqlite?mode=ro", uri=True)
+    c = sqlite3.connect("file:<DATA_DIR>/scoring/score.sqlite?mode=ro", uri=True)
     by = collections.defaultdict(lambda: {"scalp": 0.0, "swing": 0.0})
     for tok, tf, sc, sw in c.execute("select token, tf, scalp, swing from score_cache"):
         if sc is not None:
@@ -37,7 +37,7 @@ def score_map():
 
 
 def latest_obs():
-    c = sqlite3.connect("file:/root/data/observations/obs.sqlite?mode=ro", uri=True)
+    c = sqlite3.connect("file:<OBS_DIR>/obs.sqlite?mode=ro", uri=True)
     c.row_factory = sqlite3.Row
     latest = {}
     for r in c.execute("select * from observations order by ts desc"):

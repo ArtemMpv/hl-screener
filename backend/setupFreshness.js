@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * setupFreshness.js — WALIDACJA AKTUALNOŚCI SETUPU (karta t_b202b0c2, R2/R4).
  *

@@ -7,17 +7,17 @@
 // serwera (blokada event loopa → 7,8 s przestoju co 15 min).
 //
 // Ten skrypt liczy wszystko POZA serwerem i zapisuje migawki:
-//   /root/data/cache/oi_summary.json    { built_at, count, tokens[] }
-//   /root/data/cache/money_flow.json    { built_at, ...odpowiedź /money-flow }
-//   /root/data/cache/metrics_bulk.json  { built_at, ...odpowiedź /metrics-bulk }
+//   <DATA_DIR>/cache/oi_summary.json    { built_at, count, tokens[] }
+//   <DATA_DIR>/cache/money_flow.json    { built_at, ...odpowiedź /money-flow }
+//   <DATA_DIR>/cache/metrics_bulk.json  { built_at, ...odpowiedź /metrics-bulk }
 // Endpointy serwują plik, jeśli jest młodszy niż 10 min (inaczej liczą jak dotąd).
 //
 // OI summary: liczone W TYM PROCESIE przez import tego samego modułu co serwer
 // (backend/oiSummaryRoutes.js) — zero duplikacji matematyki, zero obciążenia serwera.
 // money-flow / metrics-bulk: HTTP na localhost z `?refresh=1` — też zero duplikacji
-// (te funkcje żyją w /root/server.js), ale ich koszt nadal siedzi w procesie serwera.
+// (te funkcje żyją w server.js), ale ich koszt nadal siedzi w procesie serwera.
 //
-// Cron: */5 * * * * cd /root && timeout 600 /usr/bin/node /root/precompute_snapshots.mjs
+// Cron: */5 * * * * cd <REPO> && timeout 600 /usr/bin/node tools/precompute_snapshots.mjs
 // ─────────────────────────────────────────────────────────────────────────────
 import fsp from 'fs/promises'
 import path from 'path'
@@ -25,7 +25,8 @@ import { refreshOiSummary } from '../backend/oiSummaryRoutes.js'
 
 const PORT = process.env.PORT || 54450
 const BASE = 'http://127.0.0.1:' + PORT
-const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, '..', 'data')
+const ROOT_DIR = process.env.ROOT_DIR || path.resolve(__dirname, '..')
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT_DIR, 'data')
 const CACHE_DIR = process.env.CACHE_DIR || path.join(DATA_DIR, 'cache')
 const LOCK = path.join(CACHE_DIR, '.precompute.lock')
 const LOCK_STALE_MS = 15 * 60 * 1000

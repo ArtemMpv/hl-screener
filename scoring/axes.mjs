@@ -3,7 +3,7 @@
 //
 // ⚠️ TEN PLIK NIE ZAWIERA JUŻ WZORÓW — jest tylko re-eksportem.
 //    Jedyna implementacja `computeAxes` / `aggregate` / `TF_W` mieszka
-//    w `/root/src/axes-canonical.mjs` (plik źródłowy frontendu), importowanym
+//    w `<REPO>/src/axes-canonical.mjs` (plik źródłowy frontendu), importowanym
 //    przez klienta (src/scoringCore.js → calcThreeAxes) i przez serwer
 //    (refresh.mjs, score_cache.mjs, score_cache_selftest.mjs).
 //
@@ -14,9 +14,9 @@
 //    w tabeli (batch) i w karcie rynku (liczonej lokalnie). Teraz wzór jest
 //    fizycznie jeden — nie da się go „zsynchronizować inaczej”.
 //
-//    Kontrola zgodności: `/root/verify/axes_parity.mjs` (grid wejść + 179
+//    Kontrola zgodności: `<REPO>/verify/axes_parity.mjs` (grid wejść + 179
 //    tokenów × 4 TF z prawdziwych świec PROD). Zmiana wzoru = zmiana TYLKO
-//    `src/axes-canonical.mjs` + przebudowa `dist` (`/root/verify/build_dist.sh`).
+//    `src/axes-canonical.mjs` + przebudowa `dist` (`<REPO>/verify/build_dist.sh`).
 // ═══════════════════════════════════════════════════════════════════════
 
 import { computeAxes, aggregate, TF_W, round2 } from '../src/axes-canonical.mjs';

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * ARBITER — endpoint raportu kontroli calego lancucha.
  *
@@ -5,7 +7,7 @@
  *   GET /api/v1/reports/arbiter/summary    -> tylko tabela zdrowia + waskie gardla
  *
  * Endpoint NIE liczy niczego sam. Czyta plik produkowany przez
- * /root/observations/arbiter.py (cron, co godzine po przebiegu silnika).
+ * <OBS_DIR>/arbiter.py (cron, co godzine po przebiegu silnika).
  * Jedno zrodlo prawdy = skrypt w Pythonie; JS tylko serwuje.
  */
 'use strict'
@@ -13,7 +15,7 @@
 import fs from 'fs'
 import path from 'path'
 
-const FILE = process.env.ARBITER_REPORT || path.join(__dirname, '..', 'data'/arbiter/scorecard.json)
+const FILE = process.env.ARBITER_REPORT || path.join(__dirname, '..', 'data', 'arbiter', 'scorecard.json')
 const MAX_AGE_MS = 60 * 1000
 
 let cache = { mtime: 0, body: null }

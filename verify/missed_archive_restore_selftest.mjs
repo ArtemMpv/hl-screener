@@ -1,5 +1,6 @@
-import path from 'node:path'
 #!/usr/bin/env node
+import path from 'node:path'
+const ROOT_DIR = process.env.ROOT_DIR || path.resolve(__dirname, '..')
 /**
  * missed_archive_restore_selftest.mjs — karta t_cf594ce5.
  *
@@ -9,10 +10,10 @@ import path from 'node:path'
  * `setupObservationsRoutes()`, nie przez kopie logiki w tescie.
  *
  * Uruchomienie (na VPS, po skopiowaniu bazy):
- *   OBS_DB=/tmp/t_cf594ce5/obs.sqlite node /root/verify/missed_archive_restore_selftest.mjs
+ *   OBS_DB=/tmp/t_cf594ce5/obs.sqlite node verify/missed_archive_restore_selftest.mjs
  *
  * Zasady:
- *  - OBS_DB MUSI wskazywac kopie (skrypt odmawia pracy na /root/data/...),
+ *  - OBS_DB MUSI wskazywac kopie (skrypt odmawia pracy na <DATA_DIR>/...),
  *  - kazda asercja jest niezaleznie przeliczona z SQL ALBO sprawdza kontrakt API,
  *  - exit 0 = wszystkie kontrole PASS.
  */
@@ -23,7 +24,7 @@ if (!DB) {
   console.error('FAIL: ustaw OBS_DB na KOPIE bazy (np. /tmp/t_cf594ce5/obs.sqlite)')
   process.exit(2)
 }
-if (String(DB).includes(path.resolve(__dirname, '..', 'data'))) {
+if (String(DB).includes(path.join(ROOT_DIR, 'data'))) {
   console.error('FAIL: OBS_DB wskazuje ZYWA baze PROD — ten test pisze (restore)')
   process.exit(2)
 }

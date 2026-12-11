@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // KOLEKTOR PRZYROSTOWY ŚWIEC (P0 świeżość danych, 26.11.2026)
 //
-// Problem: pliki /root/data/<TOKEN>/perp/hyperliquid/<tf>/data.json
+// Problem: pliki <DATA_DIR>/<TOKEN>/perp/hyperliquid/<tf>/data.json
 // odświeża wyłącznie AUTO-UPDATE-ALL co 60 min — pełny przebieg 179
 // tokenów trwa ~515 s, więc nie da się go uruchamiać co 15 min.
 // Skutek: najnowsza ZAMKNIĘTA świeca 15m miała do ~75 min (mediana 58,6 min).
@@ -38,7 +38,7 @@
 //      nie może mieć forming=1, bieżący kubel musi mieć forming=1 (tylko flaga,
 //      zero zmian OHLC).
 //
-// Env: HL_DATA (/root/data), COLLECT_TFS, COLLECT_N, COLLECT_WORKERS,
+// Env: HL_DATA (<DATA_DIR>), COLLECT_TFS, COLLECT_N, COLLECT_WORKERS,
 //      COLLECT_GAP_MS, HL_API (https://api.hyperliquid.xyz/info),
 //      COLLECT_DAILY (0 = wyłącz fazę 1d)
 // ═══════════════════════════════════════════════════════════════════
@@ -47,7 +47,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-const DATA_DIR = process.env.HL_DATA || path.resolve(__dirname, '..', 'data');
+const DATA_DIR = process.env.HL_DATA || DATA_DIR;
 const API_URL = process.env.HL_API || 'https://api.hyperliquid.xyz/info';
 const TFS = (process.env.COLLECT_TFS || '15m,1h').split(',').map((s) => s.trim()).filter(Boolean);
 const N = Number(process.env.COLLECT_N || 30);
@@ -417,7 +417,7 @@ async function syncDaily(token, nowMs, opts = {}) {
 // 3h = POCHODNA z 1h. Bez tego pliki 3h odświeża wyłącznie AUTO-UPDATE-ALL
 // (60 min), więc ostatni ZAMKNIĘTY kubel 3h miał 190 min (mediana, pomiar 26.11
 // 09:10) i /api/v1/score/batch oznaczał 3h jako stale dla wszystkich 179 tokenów.
-// Agregacja identyczna jak w /root/server.js: kubły UTC, flaga forming gdy kubel
+// Agregacja identyczna jak w <REPO>/server.js: kubły UTC, flaga forming gdy kubel
 // otwarty ALBO zbudowany z nieutwierdzonej świecy 1h.
 // Liczymy tylko ogon 1h (130 barów = ~43 kubły) i scalamy z istniejącym plikiem —
 // starsze kubły nie zmieniają się, więc nie ma po co przepisywać całej historii.
@@ -543,7 +543,7 @@ function median(arr) {
 }
 
 // ────────────────────────────────────────────────────────────────
-// SELFTEST — testy merge na katalogu tymczasowym, ZERO sieci, ZERO /root/data
+// SELFTEST — testy merge na katalogu tymczasowym, ZERO sieci, ZERO <DATA_DIR>
 // ────────────────────────────────────────────────────────────────
 async function selftest() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'collect-selftest-'));

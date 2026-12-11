@@ -6,9 +6,14 @@ podczas precompute inne żądania czekały (zmierzony outlier 2,97 s). Wstawiamy
 `setImmediate` co 8 tokenów — zero zmian w matematyce, tylko yield.
 Idempotentny.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import sys, shutil, os, time
 
-SRC = '/root/server.js'
+SRC = os.path.join(ROOT_DIR, 'server.js')
 OLD = """    for (const token of tokens) {
       const result = { symbol: token }
 """
@@ -29,13 +34,13 @@ def main():
         print(f'FAIL: anchor {n}× (wymagane 1)'); sys.exit(1)
     out = src.replace(OLD, NEW, 1)
     ts = time.strftime('%Y%m%d-%H%M%S')
-    bak = f'/root/backups/server-api-perf-{ts}'
+    bak = fos.path.join(ROOT_DIR, 'backups', 'server-api-perf-{ts}')
     os.makedirs(bak, exist_ok=True)
     shutil.copy2(SRC, os.path.join(bak, 'server.js'))
     tmp = SRC + '.patching'
     open(tmp, 'w', encoding='utf-8').write(out)
     os.replace(tmp, SRC)
-    print(f'backup: {bak}/server.js'); print('zapisano /root/server.js')
+    print(f'backup: {bak}/server.js'); print('zapisano <REPO>/server.js')
 
 
 main()

@@ -5,7 +5,7 @@ forward_lilben.py — arm paper-only: aparat analityczny Lil Bena (BOS -> strefa
 unmitigated first touch -> wejscie na proximal edge -> SL poza distal -> TP na external swing)
 stosowany do ZNAJDOWANIA WEJSC I WYJSC w paper tradingu HL Futures.
 
-Silnik wejscia przeniesiony 1:1 z research/lil_ben/iter1/lb1_engine.py (D1 POST_BOS_OB_RETEST),
+Silnik wejscia przeniesiony 1:1 z <REPO>/research/lil_ben/iter1/lb1_engine.py (D1 POST_BOS_OB_RETEST),
 wyjscie z lb1_exit.py (TP1 50% @1,5R -> SL na BE + 0,1*ATR; TP2 = external swing) — bez zmian stalych.
 
 TF: 2h (kubelki UTC, z 1h) | HTF: 1d EMA200 (tylko zamkniete doby) | min_RR 2,5 | disp_mult 1,5
@@ -32,7 +32,7 @@ WYNIKI PRZED/PO (zmierzone, 2026-11-26):
 RE-BASELINE 2026-11-30 (karta t_4b93ebdd): GOLD_PEN nadpisany na N=1862 PF 2,218
 port +83,35% MaxDD -1,96% (pomiar na pelnym oknie). Stary baseline (2,241 / 84,55)
 powstal 2026-11-25 23:22, zanim dopisano swiece po tej godzinie; dowod w
-$LB_HOME/baseline_evidence_20261130.json. `p1c_collect` filtruje
+<DATA_DIR>/forward_lilben/baseline_evidence_20261130.json. `p1c_collect` filtruje
 teraz okno ARM_A_START..END_EXCL (wczesniej N rosło z kazda doba danych).
 
 BRAMKA GEOMETRII PLANU (audyt 2026-12-01, karta t_de821803): plan, ktorego
@@ -68,6 +68,11 @@ Tryby:
   --force      ignoruj blokade "juz uruchomiony w tej godzinie"
   (bez argumentu) pojedynczy przebieg produkcyjny (cron :07)
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import json
 import hashlib
 import os
@@ -86,7 +91,7 @@ try:
     import scoring  # wspolny modul score 0-100 + prog (per silnik: wagi i kalibracja)
 except ImportError:  # pragma: no cover - fallback gdy modulu brak
     import os as _os, sys as _sys
-    _sys.path.insert(0, os.environ.get("HL_ROOT", "/root"))
+    _sys.path.insert(0, ROOT_DIR)
     import scoring
 from numpy.lib.stride_tricks import sliding_window_view
 
@@ -156,7 +161,7 @@ TF = "2h"
 
 # ---------------------------------------------------------------------------
 # TABELA KALIBRACYJNA — LB (forward_lilben.py)
-# Zrodlo: /root/res/scoring_calib_lb.json (calib_score.py, 267 d / 196 perpow,
+# Zrodlo: <REPO>/res/scoring_calib_lb.json (calib_score.py, 267 d / 196 perpow,
 # 17416 setupow policzonych, 2336 zamknietych pozycji z symulacji)
 #
 #  bucket  N     WR     medR    PF      cumN   cumPF
@@ -169,7 +174,7 @@ TF = "2h"
 # PROG KALIBROWANY (kandydat na faze 3): score >= 80
 #   najnizszy bucket z cumN >= 500 i cumPF >= 1.5  -> 80 (cumN=2119, cumPF=1.8153)
 #
-# AKTYWNY PROG: /root/res/scoring_calib.json -> engines.lb.threshold
+# AKTYWNY PROG: <REPO>/res/scoring_calib.json -> engines.lb.threshold
 #   faza 1 => threshold = null (score tylko liczony i logowany, decyzje 1:1)
 #
 # WAGI LB (max 100): htf 25 | geo 20 | rr 20 | retr 15 | fresh 10 | sweep 10
@@ -218,7 +223,7 @@ MAX_HOLD_HOURS = MAX_HOLD * TF_MULT
 #   False (DOMYSLNIE) — zachowanie dotychczasowe `sim_two_stage`: `hit_tp1 = h[t] >= tp1`
 #                       liczone juz dla t == i_e (TP2 ma jawny warunek t > i_e, TP1 nie mial).
 #   True             — konwencja scisla, jak symulator planu
-#                       (/root/tmp/conc1/conc_replay.py::sim_trade): TP1 wymaga t > i_e.
+#                       (<REPO>/tmp/conc1/conc_replay.py::sim_trade): TP1 wymaga t > i_e.
 # Przelacznik ADDYTYWNY: domyslnie OFF, wiec produkcja/cron/backtesty licza sie jak dotad.
 # Nie zmienia emisji planow (`plan_core`) ani `paper_*`. Wlaczanie:
 #   CLI: `--tp1-after-entry`   |   env: `LB_TP1_AFTER_ENTRY=1`
@@ -287,7 +292,7 @@ GOLD = dict(N=2329, PF=1.797, WR=59.0, MDD=-2.80, PORT=81.1)   # PEN_CANCEL = No
 #   nowy  (pelne okno 2026-11-30) : N=1862 PF 2,218 WR 63,4% port 83,35% MDD -1,96% armed 17634
 # Roznica to NIE dryf silnika: replay na danych obcietych do 2026-11-25T23:22Z daje
 # N=1862 PF 2,237 port 84,26 (1 trade roznicy w powodzie wyjscia) — dowod w
-# $LB_HOME/baseline_evidence_20261130.json. Reszta (2,237 -> 2,218)
+# <DATA_DIR>/forward_lilben/baseline_evidence_20261130.json. Reszta (2,237 -> 2,218)
 # to transakcje, ktore w chwili zapisu starego baseline nie mialy jeszcze zamkniecia
 # (swiece dopisane po 23:22 zmieniaja wyjscie z max_hold na SL).
 GOLD_PEN = dict(N=1862, PF=2.218, WR=63.4, MDD=-1.96, PORT=83.35)
@@ -430,7 +435,7 @@ def rr_ok(dirn, entry, sl, tp, min_rr):
 
 
 # ------------------------------------------------------------------ score LB (D1)
-# KALIBRACJA LB (score -> N/WR/medR/PF) — tabela w /root/res/scoring_calib.json
+# KALIBRACJA LB (score -> N/WR/medR/PF) — tabela w <REPO>/res/scoring_calib.json
 # (prog wyznaczony z tabeli, NIE z glowy). Tiersy ponizej to wagi mechanizmu
 # wspolnego (scoring.tier_points); progi per silnik w scoring_calib.json.
 LB_TIER_HTF_FAR = 1.0        # odleglosc ceny od EMA200 w ATR
@@ -1951,7 +1956,7 @@ def _backtest_body(tp_win=None, quiet=False, max_tokens=None, no_pen=False):
 
 
 # ------------------------------------------------------------------ regresja P1c
-P1C_UNIVERSE = os.environ.get("LB_UNIVERSE", "/root/research/lil_ben/universe.json")
+P1C_UNIVERSE = os.environ.get("LB_UNIVERSE", os.path.join(ROOT_DIR, "research", "lil_ben", "universe.json"))
 # Wartosci z pomiaru P1c (196 peronow, TF 2h, koszty HL, portfel MAX_OPEN 20).
 # RE-BASELINE 2026-11-30 (t_4b93ebdd): pomiar liczony TERAZ w oknie ARM_A_START..END_EXCL.
 # Stare wartosci (base 2434 / pen 1925) byly zmierzone BEZ filtra okna na danych
@@ -1959,7 +1964,7 @@ P1C_UNIVERSE = os.environ.get("LB_UNIVERSE", "/root/research/lil_ben/universe.js
 #   dzis bez filtra: base 2493 / pen 1979 | dane obciete do 2026-11-25T23:22Z bez filtra:
 #   base 2446 / pen 1936 (to sa liczby z naglowka pliku). Po zalozeniu okna:
 #   base 2341 / pen 1862 — identyczne dla danych pelnych i obcietych (patrz
-#   $LB_HOME/baseline_evidence_20261130.json + lb_diag_p1c2).
+#   <DATA_DIR>/forward_lilben/baseline_evidence_20261130.json + lb_diag_p1c2).
 P1C_EXPECT = dict(
     base=dict(N=2341, PF=1.785, WR=58.9, port=4386.8, mdd=-184.8),
     pen=dict(N=1862, PF=2.218, WR=63.4, port=4442.2, mdd=-134.7),

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-patch_levels_server.py — rejestracja trasy POZIOMY w /root/server.js (karta t_9d29ffc9)
+patch_levels_server.py — rejestracja trasy POZIOMY w <REPO>/server.js (karta t_9d29ffc9)
 
 Wstawia DOKŁADNIE dwie linie:
   1) import { setupLevelsRoutes } from './backend/levelsRoutes.js'
@@ -10,12 +10,17 @@ Bramki (jak w tools/patches/patch_triage_server.py):
   - oczekiwany md5 pliku podany argumentem (rozjazd = exit 2, plik nietknięty),
   - mtime starszy niż 15 min (cudzy deploy w toku = exit 3),
   - idempotencja: jeśli `setupLevelsRoutes` już jest → exit 0 bez zmian,
-  - backup do /root/backups/server-levelsui-<TS>/server.js,
+  - backup do <REPO>/backups/server-levelsui-<TS>/server.js,
   - zapis atomowy przez plik tymczasowy z rozszerzeniem .mjs + os.replace,
   - `node --check` po zapisie; błąd składni = przywrócenie backupu.
 
 Użycie:  python3 patch_levels_server.py <oczekiwany_md5> [--dry]
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import hashlib
 import os
 import shutil
@@ -23,8 +28,8 @@ import subprocess
 import sys
 import time
 
-SERVER = '/root/server.js'
-BACKUPS = '/root/backups'
+SERVER = os.path.join(ROOT_DIR, 'server.js')
+BACKUPS = os.path.join(ROOT_DIR, 'backups')
 IMPORT_ANCHOR = "import { setupTriageRoutes } from './backend/triageRoutes.js'"
 IMPORT_LINE = "import { setupLevelsRoutes } from './backend/levelsRoutes.js'  // POZIOMY: warstwa opisowa (karta t_9d29ffc9)"
 CALL_ANCHOR = 'setupTriageRoutes(app)'

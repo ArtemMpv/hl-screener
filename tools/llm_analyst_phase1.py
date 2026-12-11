@@ -7,15 +7,20 @@ Skrypt NIE wywoluje LLM, NIE pisze do bazy, NIE zmienia score/selektora/sizingu.
 Tryb sqlite: file:...?mode=ro — baza jest otwierana tylko do odczytu.
 
 Wejscie:
-  /root/data/observations/obs.sqlite              — obserwacje z llm_confidence
-  /root/data/module_report/llm_analyst_usage_phase1.json (opcjonalnie)
+  <OBS_DIR>/obs.sqlite              — obserwacje z llm_confidence
+  <DATA_DIR>/module_report/llm_analyst_usage_phase1.json (opcjonalnie)
         — koszt tokenow z oryginalnego przebiegu LLM (zapis sesji karty t_83102933).
         Brak pliku => koszt = "brak danych".
 
 Wyjscie:
-  /root/data/module_report/llm_analyst_phase1.json
-  /root/data/module_report/llm_analyst_phase1.md
+  <DATA_DIR>/module_report/llm_analyst_phase1.json
+  <DATA_DIR>/module_report/llm_analyst_phase1.md
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 from __future__ import annotations
 
 import json
@@ -24,8 +29,8 @@ import os
 import sqlite3
 import statistics
 
-DB = "/root/data/observations/obs.sqlite"
-OUT_DIR = "/root/data/module_report"
+DB = os.path.join(DATA_ROOT, "observations", "obs.sqlite")
+OUT_DIR = os.path.join(DATA_ROOT, "module_report")
 OUT_JSON = os.path.join(OUT_DIR, "llm_analyst_phase1.json")
 OUT_MD = os.path.join(OUT_DIR, "llm_analyst_phase1.md")
 USAGE = os.path.join(OUT_DIR, "llm_analyst_usage_phase1.json")

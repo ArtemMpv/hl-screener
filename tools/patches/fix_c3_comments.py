@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 # ACCEPT-C3 krok 2: usuniecie literalnych identyfikatorow scalpScore/swingScore z komentarzy (DoD: grep = 0)
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import hashlib, json, os, subprocess, sys
 
 def md5(p):
@@ -23,7 +28,7 @@ REPL = [
 ]
 
 report = {}
-for path in ("/root/server.js", "/root/backend/scoringRoutes.js"):
+for path in (os.path.join(ROOT_DIR, "server.js"), os.path.join(ROOT_DIR, "backend", "scoringRoutes.js")):
     src = open(path, encoding="utf-8").read()
     hits = []
     for a, b in REPL:

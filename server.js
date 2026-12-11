@@ -53,7 +53,7 @@ import { setupTriageRoutes } from './backend/triageRoutes.js'
 import { setupCalibrationRoutes } from './backend/calibrationRoutes.js'
 import { setupArbiterRoutes } from './backend/arbiterRoutes.js'  // ARBITER: /api/v1/reports/arbiter  // T4: raport kalibracji (read-only)  // TRIAGE jako selektor: /api/v1/triage (karta t_878218c4)
 import { setupLevelsRoutes } from './backend/levelsRoutes.js'  // POZIOMY: warstwa opisowa (karta t_9d29ffc9)
-// R1: kolektor snapshotow makro + trwaly status (/root/data/update_status.json)
+// R1: kolektor snapshotow makro + trwaly status (<DATA_DIR>/update_status.json)
 import { setupSnapshotRoutes, readUpdateStatus, recordUpdateAllStart, recordUpdateAllEnd, runSource, snapshotFunding, snapshotMarketCapBulk } from './backend/snapshotRoutes.js'
 import { setupOiSummaryRoutes } from './backend/oiSummaryRoutes.js'
 import { setupSpotRoutes } from './backend/spotRoutes.js'  // SPOT: osobny wszechswiat (karta t_b0d08565)
@@ -134,7 +134,7 @@ app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf } }))
 
 const PORT = process.env.PORT || 54450
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data')
-// ROOT_DIR: katalog bazowy aplikacji (produkcja: /root, lokalnie: repo)
+// ROOT_DIR: katalog bazowy aplikacji (produkcja: <REPO>, lokalnie: repo)
 const ROOT_DIR = process.env.ROOT_DIR || __dirname
 
 // ─── OI SUMMARY (perf 30.11.2026) ──────────────────────────────────────────
@@ -261,7 +261,7 @@ const memoryCache = {}
 
 // Delistowane tokeny na HyperLiquid (nieaktywne - nie można ich trade'ować)
 // v3.21: Rozszerzony do 55 tokenów - synchronizowany z HL API przy starcie i przy Update All
-const DELISTED_TOKENS = new Set() // v4: hardkod usunięty; universe = /root/data/universe.json (HL meta, isDelisted=false)
+const DELISTED_TOKENS = new Set() // v4: hardkod usunięty; universe = <DATA_DIR>/universe.json (HL meta, isDelisted=false)
 
 // v3.21: Refresh delisted set from HL API (live data) - wywoływane przy starcie + przed Update All
 let delistedLastSync = 0
@@ -451,7 +451,7 @@ function cleanupCache() {
 // Cleanup every 10 minutes
 
 // Heartbeat to system-state.json every 15 minutes
-const STATE_PATH = path.join(ROOT_DIR, 'system-state.json');
+const STATE_PATH = process.env.SYSTEM_STATE_PATH || path.join(DATA_DIR, 'system-state.json');
 function writeHeartbeat() {
   try {
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
@@ -479,7 +479,7 @@ setInterval(cleanupCache, 600000)
 // `hl-server` (zmierzone 12 restartow w 9 h), wiec pelna synchronizacja historii
 // (179 tokenow, ~520 s) prawie nigdy sie nie wykonywala — ostatni `last_ok`
 // pochodzil sprzed restartu. Wlascicielem harmonogramu jest teraz cron:
-//   43 * * * * cd /root && timeout 900 /usr/bin/node /root/tools/run_update_all.mjs >> /var/log/update_all.log 2>&1
+//   43 * * * * cd <REPO> && timeout 900 /usr/bin/node <REPO>/tools/run_update_all.mjs >> /var/log/update_all.log 2>&1
 // Runner wola POST /update-all i czeka na /update-all-status. Worker ponizej
 // (runUpdateAllWorker + runPostProcessing) zostaje bez zmian.
 
@@ -514,7 +514,7 @@ let updateAllRunning = false
 let updateAllStatus = { progress: 0, total: 0, updated: 0, running: false, lastRun: null }
 
 // R1: status TRWALY. Po restarcie node `updateAllStatus` jest pusty (lastRun null),
-// wiec czytamy /root/data/update_status.json (backend/snapshotRoutes.js).
+// wiec czytamy <DATA_DIR>/update_status.json (backend/snapshotRoutes.js).
 // Pola postepu (progress/total/updated) zostaja z pamieci biezacego procesu.
 app.get('/update-all-status', (req, res) => {
   const { status: persisted, path: statusPath, exists } = readUpdateStatus()
@@ -853,14 +853,14 @@ app.get('/health', (req, res) => res.json({ status: 'ok', port: PORT, time: new 
 // DB HEALTH - scan for data issues
 
 // === TRIAGE (SPEC-TRIAGE-SYGNALOW §1-§5): kontekst rynku + score_q + drill-down ===
-// Czyta snapshoty generowane przez /root/triage/run_triage.py (Python). Zero wysylki alertow.
+// Czyta snapshoty generowane przez <REPO>/triage/run_triage.py (Python). Zero wysylki alertow.
 const TRIAGE_DIR = process.env.TRIAGE_DIR || path.join(DATA_DIR, 'triage')
 function readTriageJSON(name) {
   try { return JSON.parse(fs.readFileSync(path.join(TRIAGE_DIR, name), 'utf-8')) } catch (e) { return null }
 }
 function triageDrill(token) {
   const latest = readTriageJSON('latest.json')
-  if (!latest) return { error: 'brak snapshotu triage (uruchom /root/triage/run_triage.py)', token }
+  if (!latest) return { error: 'brak snapshotu triage (uruchom <REPO>/triage/run_triage.py)', token }
   const SYM = String(token || '').toUpperCase()
   const d = (latest.drill || {})[SYM] || Object.entries(latest.drill || {})
     .find(([k]) => k.toUpperCase() === SYM)?.[1]
@@ -901,8 +901,8 @@ app.get(['/triage/calibration', '/api/triage/calibration'], (req, res) => {
   res.json(d)
 })
 
-// P3 PORTFEL — warstwa decyzyjna (faza 1: obserwacja). Zrodlo: /root/data/portfolio/state.json
-// Generowane przez /root/portfolio/portfolio_guard.py (cron */15). Tylko odczyt.
+// P3 PORTFEL — warstwa decyzyjna (faza 1: obserwacja). Zrodlo: <DATA_DIR>/portfolio/state.json
+// Generowane przez <REPO>/portfolio/portfolio_guard.py (cron */15). Tylko odczyt.
 const PORTFOLIO_STATE_PATH = path.join(ROOT_DIR, "data", "portfolio", "state.json");
 app.get(["/api/v1/portfolio", "/portfolio"], (req, res) => {
   try {
@@ -1075,7 +1075,7 @@ function gexFreshness(payload) {
 // dokleja swiezosc do kopii obiektu (cache zostaje nietkniety — wiek liczy sie per request)
 const withGexFreshness = (payload) => (payload ? Object.assign({}, payload, gexFreshness(payload)) : payload)
 
-/** Status ostatniego przebiegu gex_live_job.py (/root/data/gex_live/status.json). */
+/** Status ostatniego przebiegu gex_live_job.py (<DATA_DIR>/gex_live/status.json). */
 function readGexJobStatus() {
   try {
     const st = JSON.parse(fs.readFileSync(path.join(GEX_LIVE_DIR, 'status.json'), 'utf8'))
@@ -3795,8 +3795,8 @@ async function mfFundingMap() {
 
 // ─── MONEY FLOW v3 (2026-10-25): OI+cena (v2) + wolumen USD + funding ─────────
 // ─── SEKTORY (sectors.json) — jedno źródło prawdy (decyzja PM 2026-11-29) ────
-// 12 sektorów × 179 tokenów; plik /root/data/sectors.json, walidacja względem
-// /root/data/universe.json przy starcie. Naruszenie => GŁOŚNY błąd (stderr + errors[]).
+// 12 sektorów × 179 tokenów; plik <DATA_DIR>/sectors.json, walidacja względem
+// <DATA_DIR>/universe.json przy starcie. Naruszenie => GŁOŚNY błąd (stderr + errors[]).
 const MF_SECTORS = loadSectors({ dataDir: path.join(ROOT_DIR, 'data') })
 const MF_SECTOR_ERRORS = MF_SECTORS.errors
 const MF_UNASSIGNED = MF_SECTORS.unassigned
@@ -3810,13 +3810,13 @@ if (MF_UNASSIGNED.length) {
 }
 if (MF_SECTOR_ERRORS.length) {
   console.error('==================================================================')
-  console.error('[MONEY-FLOW][SECTORS][FATAL] walidacja /root/data/sectors.json NIE przeszła — ' + MF_SECTOR_ERRORS.length + ' błędów')
+  console.error('[MONEY-FLOW][SECTORS][FATAL] walidacja <DATA_DIR>/sectors.json NIE przeszła — ' + MF_SECTOR_ERRORS.length + ' błędów')
   for (const e of MF_SECTOR_ERRORS) console.error('[MONEY-FLOW][SECTORS][FATAL]   ' + e)
   console.error('[MONEY-FLOW][SECTORS][FATAL] błędy są zwracane w /money-flow → errors[]')
   console.error('==================================================================')
 } else {
   const nTok = Object.values(MF_GROUPS).reduce((s, g) => s + g.tokens.length, 0)
-  console.log('[MONEY-FLOW][SECTORS] OK: ' + Object.keys(MF_GROUPS).length + ' sektorów / ' + nTok + ' tokenów (źródło: /root/data/sectors.json)')
+  console.log('[MONEY-FLOW][SECTORS] OK: ' + Object.keys(MF_GROUPS).length + ' sektorów / ' + nTok + ' tokenów (źródło: <DATA_DIR>/sectors.json)')
 }
 const MF_TF = { '1d': 86400000, '7d': 7 * 86400000, '30d': 30 * 86400000 }
 const MF_TOL_MS = 90 * 60 * 1000
@@ -5582,7 +5582,7 @@ app.get('/crypto-indices', async (req, res) => {
 
     // Use our HyperLiquid-tracked market cap data (CoinGecko-sourced)
     const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data')
-// ROOT_DIR: katalog bazowy aplikacji (produkcja: /root, lokalnie: repo)
+// ROOT_DIR: katalog bazowy aplikacji (produkcja: <REPO>, lokalnie: repo)
 const ROOT_DIR = process.env.ROOT_DIR || __dirname
 
     // Find all tokens with market_cap_history
@@ -5674,7 +5674,7 @@ app.get('/spaghetti-data', async (req, res) => {
     }
     const tfMs = { '1h': 3600000, '4h': 14400000, '1d': 86400000, '7d': 604800000 }[tf] || 86400000
     const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data')
-// ROOT_DIR: katalog bazowy aplikacji (produkcja: /root, lokalnie: repo)
+// ROOT_DIR: katalog bazowy aplikacji (produkcja: <REPO>, lokalnie: repo)
 const ROOT_DIR = process.env.ROOT_DIR || __dirname
     const allTokens = universeList().filter(f => {
       try { return fs.statSync(path.join(DATA_DIR, f)).isDirectory() && fs.existsSync(path.join(DATA_DIR, f, 'perp', 'hyperliquid', '1h', 'data.json')) } catch { return false }
@@ -7810,7 +7810,7 @@ setupArbiterRoutes(app)  // ARBITER: /api/v1/reports/arbiter{,/summary}
 setupLevelsRoutes(app)  // POZIOMY: /api/v1/levels — tylko odczyt levels.json (D/W/M/Q/Y + pivoty)
 
 // R1: POST /snapshot/{oi,marketcap,orderbook,funding} — tanie, per zrodlo
-// (cron co 15 min / co godzine), trwaly status w /root/data/update_status.json
+// (cron co 15 min / co godzine), trwaly status w <DATA_DIR>/update_status.json
 setupSnapshotRoutes(app, { oi: saveOIHistoryAll, orderbook: snapshotOrderbookHourly })
 
 app.use(express.static(DIST_DIR))
@@ -7818,7 +7818,7 @@ app.use(express.static(DIST_DIR))
 // SPA fallback
 app.use((req, res) => {
   // R0 (SPEC §4): NIE ma martwego fallbacku SPA. Nieznana trasa = jawny JSON 404.
-  // UI zyje na porcie 3000 (nginx → /root/dist), API tylko odpowiada.
+  // UI zyje na porcie 3000 (nginx → <REPO>/dist), API tylko odpowiada.
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({
       error: 'not_found', path: req.path, see: '/',
@@ -7839,7 +7839,7 @@ app.use((req, res) => {
 async function runPreFilter() {
   try {
     const DATA_DIR = path.join(ROOT_DIR, 'data')
-    const STATE_PATH = path.join(ROOT_DIR, 'system-state.json')
+    const STATE_PATH = process.env.SYSTEM_STATE_PATH || path.join(DATA_DIR, 'system-state.json')
     
     const tokens = fs.readdirSync(DATA_DIR).filter(d => {
       try {

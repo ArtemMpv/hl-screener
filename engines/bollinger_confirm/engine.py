@@ -3,7 +3,7 @@
 """
 bollinger_confirm/engine.py — silnik "Bollinger confirm" (skaner potwierdzen BB).
 
-ZASTEPUJE silnik `3H BBO` (`/root/forward_3h.py`, v4.0-hl-3h-bbo) — decyzja PM 2026-11-29.
+ZASTEPUJE silnik `3H BBO` (`<REPO>/forward_3h.py`, v4.0-hl-3h-bbo) — decyzja PM 2026-11-29.
 Stary silnik i jego dane zostaja na dysku jako rekord (nic nie kasujemy).
 
 Mechanizm (i NIC wiecej)
@@ -25,18 +25,23 @@ wystapilo w oknie 3 zamknietych swiec danego TF (kazdy TF liczy okno w swoich
 swiecach — dlatego 1d i 15m moga byc w konfluencji, jesli oba potwierdzily).
 
 Wykonanie (VPS):
-  cron: */15 * * * *  ->  /root/venv_div/bin/python /root/bollinger_confirm/engine.py
+  cron: */15 * * * *  ->  <VENV>/bin/python <REPO>/bollinger_confirm/engine.py
   log:  /var/log/bollinger-confirm.log
-  baza: /root/data/bollinger_confirm/bollinger_confirm.sqlite  (WAL; TYLKO runs + signals)
-  json: /root/data/bollinger_confirm/latest.json               (atomowy zapis)
+  baza: <DATA_DIR>/bollinger_confirm/bollinger_confirm.sqlite  (WAL; TYLKO runs + signals)
+  json: <DATA_DIR>/bollinger_confirm/latest.json               (atomowy zapis)
 
 CLI:
-  --data-dir DIR      katalog danych (domyslnie /root/data)
-  --out-dir DIR       katalog wyjsciowy (domyslnie /root/data/bollinger_confirm)
+  --data-dir DIR      katalog danych (domyslnie <DATA_DIR>)
+  --out-dir DIR       katalog wyjsciowy (domyslnie <DATA_DIR>/bollinger_confirm)
   --tokens-file FILE  lista tokenow (JSON array lub tekst, jeden token/linia)
   --dry               liczy i loguje, ale nie zapisuje bazy ani JSON
   --selftest          wbudowany selftest (kazda asercja liczona, PASS/FAIL)
 """
+
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
 
 from __future__ import annotations
 
@@ -59,9 +64,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = {
     "rule_version": "bb-confirm-v1",
     "schema_version": "1.0",
-    "data_dir": DATA_ROOT = os.environ.get("HL_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
-DATA_ROOT,
-    "out_dir": "/root/data/bollinger_confirm",
+    "data_dir": DATA_ROOT,
+    "out_dir": os.path.join(DATA_ROOT, "bollinger_confirm"),
     "db_file": "bollinger_confirm.sqlite",
 
     # --- UNIWERSUM (decyzja PM 2026-11-29): JEDNO zrodlo prawdy.
@@ -357,7 +361,7 @@ def universe_guard(tokens, stats, signals, universe_n, source):
 
     Kazda rozbieznosc (mniej zeskanowanych tokenow, token uniwersum bez danych,
     sygnal spoza uniwersum) konczy przebieg bledem: `errors_count > 0`
-    i wpis w logu (stderr -> /root/data/bollinger_confirm/errors.log).
+    i wpis w logu (stderr -> <DATA_DIR>/bollinger_confirm/errors.log).
     """
     problems = []
     if universe_n <= 0:

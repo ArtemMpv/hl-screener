@@ -65,7 +65,7 @@ export function V34FeedView() {
             🤖 forward_v34.py Live Shadow Feed
           </span>
           <span style={{ color: C.dim, fontSize: 11 }}>
-            Baza: <code>/root/data/forward_v34/v34.sqlite</code>
+            Baza: <code>&lt;DATA_DIR&gt;/forward_v34/v34.sqlite</code>
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

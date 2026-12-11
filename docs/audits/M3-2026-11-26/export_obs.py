@@ -1,6 +1,9 @@
+import os as _os
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR if "ROOT_DIR" in globals() else _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "observations"))
+
 import sqlite3, json, sys
 
-DB = "/root/data/observations/obs.sqlite"
+DB = os.path.join(OBS_ROOT/obs.sqlite)
 c = sqlite3.connect("file:" + DB + "?mode=ro", uri=True)
 c.row_factory = sqlite3.Row
 out = open("/tmp/obs_export.jsonl", "w")

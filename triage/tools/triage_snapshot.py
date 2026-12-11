@@ -7,10 +7,15 @@ Ten sam kod sciezki co run_triage.py (TRIAGE_MODE=ingest), bez zapisu do bazy.
 
 usage: python3 triage_snapshot.py /tmp/conf_before.json
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import json
 import sys
 
-sys.path.insert(0, "/root/triage")
+sys.path.insert(0, os.path.join(ROOT_DIR, "triage"))
 import triage_core as TC          # noqa: E402
 import triage_ingest as TI        # noqa: E402
 

@@ -1,4 +1,6 @@
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * scoreRoutes.js — endpointy gotowego score (WP4).
  *
@@ -23,16 +25,16 @@ import path from 'node:path'
  *    score_config). Nie liczy score i nie dotyka danych silników.
  *
  * Cache wypełnia `scoring/refresh.mjs` — liczy osie z zamkniętych świec
- * (/root/data/<TOKEN>/perp/hyperliquid/<tf>/data.json) i zapisuje przez
+ * (<DATA_DIR>/<TOKEN>/perp/hyperliquid/<tf>/data.json) i zapisuje przez
  * `scoring/score_cache.mjs`.
  *
- * Źródło danych: /root/data/scoring/score.sqlite (env SCORE_DB)
+ * Źródło danych: <DATA_DIR>/scoring/score.sqlite (env SCORE_DB)
  *
  * JEDNO ŹRÓDŁO KONFIGURACJI (karta t_481e93a8)
  * --------------------------------------------
  * Aktywna konfiguracja 3 osi = WYŁĄCZNIE tabela `score_config` w `score.sqlite`,
  * czytana tu przez `getConfig()` i zapisywana przez `POST /api/v1/score/config`.
- * Legacy `/api/scoring/config` (plik /root/data/scoring-config.json, profil
+ * Legacy `/api/scoring/config` (plik <DATA_DIR>/scoring-config.json, profil
  * 'momentum', 9 wskaźników) jest od 2026-12-01 DEPRECATED — patrz scoringRoutes.js.
  *
  * BEZPIECZNY `config_hash` (bez okna „0 trafień”):
@@ -48,7 +50,7 @@ import fs from 'fs'
 import { openDb, getBatch, getConfig, setConfig, hashConfig, cacheStats, pickFilledHash, rekeyCache } from '../scoring/score_cache.mjs'
 import { DEFAULT_SCORING_CONFIG } from '../src/scoringEngine.js'
 
-const SCORE_DB = process.env.SCORE_DB || path.join(__dirname, '..', 'data'/scoring/score.sqlite)
+const SCORE_DB = process.env.SCORE_DB || path.join(__dirname, '..', 'data', 'scoring', 'score.sqlite')
 const CACHE_TTL_MS = Number(process.env.SCORE_CACHE_TTL_MS || 30000)
 const SERVICE = 'hl-screener-api'
 const API_VERSION = '1.1.0'
@@ -56,7 +58,7 @@ const SOURCE = `${SERVICE}/scoreRoutes@${API_VERSION}`
 
 const TF_MS = { '15m': 15 * 60000, '1h': 60 * 60000, '3h': 180 * 60000, '1d': 24 * 3600000 }
 
-// Kadencja auto-aktualizacji świec w /root/server.js (`setInterval(runUpdateAllWorker, 60 min)`).
+// Kadencja auto-aktualizacji świec w <REPO>/server.js (`setInterval(runUpdateAllWorker, 60 min)`).
 // Próg świeżości MUSI być od niej zależny: przy pełnym przebiegu co 60 min
 // najnowsza ZAMKNIĘTA świeca 15m może mieć legalnie do ~75 min.
 // Próg „2×TF" (30 min dla 15m) dawałby permanentne `stale` przez pół godziny w każdej godzinie.
@@ -286,12 +288,12 @@ function install(app) {
         recomputing: resolved.recomputing,
         pending_config_hash: resolved.pending,
         cache: { rows: resolved.stats.rows, tokens: resolved.stats.tokens },
-        source_of_truth: 'score_config (tabela id=1 w /root/data/scoring/score.sqlite)',
+        source_of_truth: 'score_config (tabela id=1 w <DATA_DIR>/scoring/score.sqlite)',
         legacy_endpoint: {
           path: '/api/scoring/config',
           deprecated: true,
           replaced_by: '/api/v1/score/config',
-          note: '9-wskaznikowy config z pliku /root/data/scoring-config.json — nie jest zrodlem prawdy dla 3 osi.',
+          note: '9-wskaznikowy config z pliku <DATA_DIR>/scoring-config.json — nie jest zrodlem prawdy dla 3 osi.',
         },
         source: SOURCE,
         ts: iso(nowMs()),

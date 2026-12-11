@@ -283,7 +283,7 @@ export function aggregateAllVariantsCore(allIndicators, type, symbol, price, con
  * bb.upper/lower, rsi, volume, volume_sma20, volume_std) → wejście
  * `computeAxes()` z `axes-canonical.mjs`. ZERO własnej matematyki.
  *
- * Reguły normalizacji są 1:1 z `indicatorSet()` w `/root/scoring/refresh.mjs`
+ * Reguły normalizacji są 1:1 z `indicatorSet()` w `<REPO>/scoring/refresh.mjs`
  * (ten sam serwer, który wypełnia `score_cache`):
  *   • brak/wyzerowany ATR14 → atr14 = 0 ⇒ computeAxes zwraca trend = 0
  *     (USUNIĘTY fallback „procent od EMA50 ×10”, który dawał inne liczby niż serwer),

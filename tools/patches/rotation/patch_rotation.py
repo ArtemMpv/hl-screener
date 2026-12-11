@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch /root/server.js: warstwa rotacji sektorów (karta t_5858fe89).
+"""Patch <REPO>/server.js: warstwa rotacji sektorów (karta t_5858fe89).
 
 Wstawia (idempotentnie, z bramkami md5 + mtime 15 min + backupem):
   1. blok funkcji mfBuildRotation / mfFlowZ / mfRotState / mfRotLabel (przed mfCompute)
@@ -9,6 +9,11 @@ Wstawia (idempotentnie, z bramkami md5 + mtime 15 min + backupem):
   5. trasę GET /api/v1/rotation
 Zero zmian w mfDelta / mfNearest / mfLoadSeries / mfVolumeWindow.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import hashlib
 import os
 import shutil
@@ -17,7 +22,7 @@ import sys
 import time
 from datetime import datetime
 
-SRV = '/root/server.js'
+SRV = os.path.join(ROOT_DIR, 'server.js')
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXPECT_MD5 = sys.argv[1] if len(sys.argv) > 1 else ''
 
@@ -96,12 +101,12 @@ insert_before('// [ACCEPT-C3 2026-11-30] Legacy scoring SMA98', route, 'route-/a
 
 # backup + zapis atomowy
 ts = datetime.now().strftime('%Y%m%d-%H%M%S')
-bdir = f'/root/backups/server-rotation-{ts}'
+bdir = fos.path.join(ROOT_DIR, 'backups', 'server-rotation-{ts}')
 os.makedirs(bdir, exist_ok=True)
 shutil.copy2(SRV, os.path.join(bdir, 'server.js'))
 print(f'[patch] backup: {bdir}/server.js')
 
-tmp = '/root/server.js.tmp.mjs'
+tmp = os.path.join(ROOT_DIR, 'server.js.tmp.mjs')
 with open(tmp, 'w', encoding='utf-8') as f:
     f.write(src)
 chk = subprocess.run(['node', '--check', tmp], capture_output=True, text=True)

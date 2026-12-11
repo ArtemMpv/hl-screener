@@ -1,13 +1,13 @@
 // Test atomowego zapisu w runPostProcessing (karta t_5887397e).
-// Wycina ŻYWĄ funkcję z /root/server.js (ten sam tekst, który działa na
-// produkcji) i uruchamia ją na katalogu próbnym /root/atomic_probe/data.
+// Wycina ŻYWĄ funkcję z <REPO>/server.js (ten sam tekst, który działa na
+// produkcji) i uruchamia ją na katalogu próbnym <REPO>/atomic_probe/data.
 // Produkcja nietknięta: process.chdir() na katalog próbny, w drzewie próbnym
 // leży 15m/data.json z DUPLIKATEM ts, więc `changed === true` i zapis
 // faktycznie się wykonuje (to jest ścieżka tmp + rename).
 import fs from 'node:fs'
 import path from 'node:path'
 
-const PROBE = process.env.PROBE_PATH || '/tmp/atomic_probe'
+const PROBE = path.join(ROOT_DIR, 'atomic_probe')
 const TOKEN = 'ZZTEST'
 const base = path.join(PROBE, 'data', TOKEN, 'perp', 'hyperliquid')
 for (const tf of ['15m', '1h', '1d']) fs.mkdirSync(path.join(base, tf), { recursive: true })
@@ -27,7 +27,7 @@ fs.writeFileSync(path.join(base, '15m', 'data.json'), JSON.stringify(dup))
 fs.writeFileSync(path.join(base, '1h', 'data.json'), JSON.stringify([row15(t1, 1, 2, 0.5, 1.5, 7)]))
 fs.writeFileSync(path.join(base, '1d', 'data.json'), JSON.stringify([row15(t1, 1, 2, 0.5, 1.5, 7)]))
 
-const src = fs.readFileSync(process.env.SERVER_JS || path.resolve(__dirname, '..', 'server.js'), 'utf-8')
+const src = fs.readFileSync(path.join(ROOT_DIR, 'server.js'), 'utf-8')
 const from = src.indexOf('async function runPostProcessing()')
 const to = src.indexOf('// Agregacja 1h -> 3h dla WSZYSTKICH zrodel danego tokena')
 if (from < 0 || to < 0 || to < from) { console.log('FAIL: nie udalo sie wyciac funkcji'); process.exit(1) }

@@ -1,0 +1,40 @@
+{
+  "_comment": "Karta t_75f566f6: sanity geometrii TP/SL. Parametry SIE w konfigu, nie w kodzie.",
+  "_max_tp_pct_comment": "null = brak limitu procentowego (limit ATR wystarczy). Ustawione na 0.9 dla 1w/1d, bo ATR 1w na mikro-kapach to 30-50% ceny — sam limit ATR przepuszczal TP 2-3x ceny.",
+  "_min_risk_pct_comment": "Ryzyko |entry-SL| ponizej tej fracji ceny (0,01 %) = SL przyklejony do entry (zaokraglenie) -> RR niepoliczalne, wiersz jako 'slaba geometria'.",
+  "_trigger_side_tol_pct_comment": "Tolerancja odchylenia entry_trigger od ceny rynkowej [%], per TF. 0 % = kazde odchylenie jest bladem -> 1385 flagow/6693 wierszy (szum). Progi: 1h/3h blisko ceny (3-5 %), 1d/1w poziomy strukturalne dalej (10-15 %). ZEC 1d SHORT (-19,7 %) -> nadal lapanie.",
+  "labels": {
+    "sl_too_wide": "SL za szeroki",
+    "tp_clipped": "TP przyciete (ATR)",
+    "trigger_side": "zla strona triggera",
+    "trigger_side_warning": "trigger po zlej stronie rynku",
+    "weak_geometry": "slaba geometria"
+  },
+  "max_rr": 20.0,
+  "max_sl_pct": {
+    "1d": 0.25,
+    "1w": 0.25,
+    "default": 0.1
+  },
+  "max_tp_mult": {
+    "1d": 3.0,
+    "1w": 3.0,
+    "default": 4.0
+  },
+  "max_tp_pct": {
+    "1d": 0.9,
+    "1w": 0.9,
+    "default": null
+  },
+  "min_risk_pct": 0.0001,
+  "min_rr": 1.0,
+  "trigger_side_check": true,
+  "trigger_side_tol_pct": {
+    "1d": 10.0,
+    "1w": 15.0,
+    "3h": 5.0,
+    "4h": 5.0,
+    "1h": 3.0,
+    "default": 3.0
+  }
+}

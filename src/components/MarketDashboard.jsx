@@ -1312,7 +1312,7 @@ function MoneyFlowCard() {
   const [expandedCat, setExpandedCat] = useState(null)
 
   // Sektory pochodzą WYŁĄCZNIE z backendu (/money-flow → categories{}: 12 sektorów
-  // × 179 tokenów, źródło /root/data/sectors.json). Zero list hardkodowanych w UI.
+  // × 179 tokenów, źródło {DATA_DIR}/sectors.json). Zero list hardkodowanych w UI.
   // Każda kategoria niesie: label, tokens[], coverage.
 
   const toggleCat = (catName) => {

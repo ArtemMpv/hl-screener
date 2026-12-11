@@ -3,7 +3,7 @@
  *
  * Sprawdza KONTRAKT i BEZPIECZEŃSTWO PÓL. Nie dotyka produkcji:
  *   - fixture w katalogu tymczasowym (2 tokeny, jeden z `Y: null`, jeden k-PEPE),
- *   - prawdziwy `/root/data/levels/levels.json` tylko do ODCZYTU (jeśli istnieje).
+ *   - prawdziwy `<DATA_DIR>/levels/levels.json` tylko do ODCZYTU (jeśli istnieje).
  *
  * Uruchomienie:  node backend/levels_selftest.mjs
  * Kod wyjścia 1 przy dowolnym FAIL.
@@ -24,7 +24,7 @@ function check(name, cond, detail) {
   return false
 }
 
-/* ─────────────── fixture (kształt 1:1 z /root/data/levels/levels.json) ─────────────── */
+/* ─────────────── fixture (kształt 1:1 z <DATA_DIR>/levels/levels.json) ─────────────── */
 const period = (pos, atr) => ({
   open: 100, high: 120, low: 80, close: 101,
   pos_in_range: pos, dist_open_pct: 0.01, dist_open_atr: atr,

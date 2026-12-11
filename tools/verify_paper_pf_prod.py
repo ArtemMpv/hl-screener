@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """verify_paper_pf_prod.py — kontrola zgodnosci PF na ZYWYM PROD (karta t_9f345730).
 
@@ -9,7 +10,7 @@ size_pct) i porownuje z API w tolerancji 1e-6. Dodatkowo liczy PF "przed"
 import json
 import urllib.request
 
-BASE = '' + BASE + ''
+BASE = 'os.environ.get("HL_VPS_HOST", "http://127.0.0.1:54450")'
 TOL = 1e-6
 
 

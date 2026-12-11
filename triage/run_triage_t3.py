@@ -14,6 +14,11 @@ Bezpieczeństwo: CREATE TABLE IF NOT EXISTS (dodatkowa tabela, ZERO zmian
 w istniejących tabelach). `--dry-run` nie zapisuje.
 """
 
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 from __future__ import annotations
 
 import argparse
@@ -34,7 +39,7 @@ import triage_t3_llm as LLM                # noqa: E402
 
 CONFIG_PATH = os.environ.get("TRIAGE_T3_CONFIG",
                              os.path.join(HERE, "triage_t3_config.json"))
-OBS_DB = os.environ.get("OBS_DB", "/root/data/observations/obs.sqlite")
+OBS_DB = os.environ.get("OBS_DB", os.path.join(DATA_ROOT, "observations", "obs.sqlite"))
 
 DDL = """
 CREATE TABLE IF NOT EXISTS obs_triage_t3 (

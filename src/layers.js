@@ -108,7 +108,7 @@ export function latestConfirmedBB(signals) {
 /* ───────────────────────────── TRIAGE (selektor) ───────────────────────────── */
 /**
  * TRIAGE jako selektor przez API (karta t_878218c4).
- * Snapshot kandydatów: /root/triage/run_triage.py w trybie ingest →
+ * Snapshot kandydatów: <REPO>/triage/run_triage.py w trybie ingest →
  * `/api/v1/triage` zwraca ostatni przebieg (max 200 z 541 kandydatów).
  * Jedno zapytanie na całą aplikację — zero zapytań per token.
  */
@@ -449,7 +449,7 @@ export function fmtPrice(v) {
 
 /**
  * POZIOMY — warstwa OPISOWA (karta t_9d29ffc9).
- * Źródło: `GET /api/v1/levels` (czyta gotowy `/root/data/levels/levels.json`).
+ * Źródło: `GET /api/v1/levels` (czyta gotowy `<DATA_DIR>/levels/levels.json`).
  * Jedno zapytanie na całą aplikację — zero zapytań per token.
  *
  * ZASADA: to poziom ODNIESIENIA, nie sygnał. Nic z tego nie wchodzi do score,

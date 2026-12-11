@@ -12,14 +12,14 @@
  * w runPostProcessing) zostaje w serwerze bez zmian — nie duplikujemy logiki.
  *
  * Uzycie:
- *   node /root/tools/run_update_all.mjs            # trigger + czekaj na koniec
- *   node /root/tools/run_update_all.mjs --status   # tylko odczyt statusu (bez triggera)
- *   node /root/tools/run_update_all.mjs --check    # health + status, bez triggera
- *   node /root/tools/run_update_all.mjs --no-wait  # tylko trigger
+ *   node <REPO>/tools/run_update_all.mjs            # trigger + czekaj na koniec
+ *   node <REPO>/tools/run_update_all.mjs --status   # tylko odczyt statusu (bez triggera)
+ *   node <REPO>/tools/run_update_all.mjs --check    # health + status, bez triggera
+ *   node <REPO>/tools/run_update_all.mjs --no-wait  # tylko trigger
  *
  * Zmienne srodowiskowe:
  *   HL_API            (domyslnie http://127.0.0.1:54450)
- *   UPDATE_STATUS_JSON(domyslnie /root/data/update_status.json)
+ *   UPDATE_STATUS_JSON(domyslnie <DATA_DIR>/update_status.json)
  *   MAX_WAIT_S        (domyslnie 1100 — miesci sie w `timeout 1200` z crona)
  *   POLL_MS           (domyslnie 10000)
  *

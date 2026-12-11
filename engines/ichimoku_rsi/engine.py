@@ -27,18 +27,23 @@ Wystawia czyste sygnaly + poziomy magnesow do warstwy analitycznej.
 Interwaly (Opcja B, niezaleznie): 1w (resample z 1d, tygodnie ISO UTC), 1d, 3h, 1h.
 
 Wykonanie (VPS):
-  cron: 10 * * * *   ->  /root/venv_div/bin/python /root/engine_ichimoku_rsi.py
+  cron: 10 * * * *   ->  <VENV>/bin/python <REPO>/engine_ichimoku_rsi.py
   log:  /var/log/ichimoku-rsi.log   (jawne linie `start` i `koniec`)
-  baza: /root/data/ichimoku_rsi/ichimoku_rsi.sqlite  (WAL; tabele runs, signals)
-  json: /root/data/ichimoku_rsi/latest.json            (atomowy zapis)
+  baza: <DATA_DIR>/ichimoku_rsi/ichimoku_rsi.sqlite  (WAL; tabele runs, signals)
+  json: <DATA_DIR>/ichimoku_rsi/latest.json            (atomowy zapis)
 
 CLI:
-  --data-dir DIR      katalog danych (domyslnie /root/data)
-  --out-dir DIR       katalog wyjsciowy (domyslnie /root/data/ichimoku_rsi)
+  --data-dir DIR      katalog danych (domyslnie <DATA_DIR>)
+  --out-dir DIR       katalog wyjsciowy (domyslnie <DATA_DIR>/ichimoku_rsi)
   --tokens-file FILE  lista tokenow (JSON array lub tekst, jeden token/linia)
   --dry               liczy i loguje, ale nie zapisuje bazy ani JSON
   --selftest          wbudowany selftest (>=10 asercji)
 """
+
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
 
 from __future__ import annotations
 
@@ -60,9 +65,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # ===========================================================================
 CONFIG = {
     "rule_version": "ichi-rsi-v1",
-    "data_dir": DATA_ROOT = os.environ.get("HL_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
-DATA_ROOT,
-    "out_dir": "/root/data/ichimoku_rsi",
+    "data_dir": DATA_ROOT,
+    "out_dir": os.path.join(DATA_ROOT, "ichimoku_rsi"),
     "db_file": "ichimoku_rsi.sqlite",
 
     # --- interwaly i wagi (wyzszy TF = wieksza waga w multi_tf_score)
@@ -181,13 +185,13 @@ DATA_ROOT,
 
 
 def load_rsidiv():
-    """Szuka detektora dywergencji: /root/observations/rsidiv.py -> lokalny -> None.
+    """Szuka detektora dywergencji: <OBS_DIR>/rsidiv.py -> lokalny -> None.
 
     Import jest bezpieczny: modul rsidiv nie wykonuje efektow ubocznych
     przy imporcie (cała logika pod `if __name__ == '__main__'`).
     """
     candidates = [
-        "/root/observations/rsidiv.py",
+        os.path.join(OBS_ROOT, "rsidiv.py"),
         os.path.join(HERE, "rsidiv.py"),
     ]
     for path in candidates:
@@ -578,7 +582,7 @@ def _builtin_divergences(high, low, close, rsi, window):
 def detect_divergences(high, low, close, rsi):
     """Zwraca (bullish, bearish) listy dywergencji.
 
-    Kolejnosc zrodla: rsidiv (/root/observations/rsidiv.py) -> lokalny rsidiv.py
+    Kolejnosc zrodla: rsidiv (<OBS_DIR>/rsidiv.py) -> lokalny rsidiv.py
     -> detektor wlasny (czysty numpy). Wszystkie formaty ujednolicone.
     """
     source = CONFIG["div"]["source"]

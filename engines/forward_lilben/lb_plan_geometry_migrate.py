@@ -32,6 +32,11 @@ Regula geometrii (identyczna jak `plan_geometry_ok` w forward_lilben.py):
   SHORT: tp2 < tp1 < entry < sl
   rr > 0
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import hashlib
 import json
 import os
@@ -39,10 +44,10 @@ import sqlite3
 import sys
 import time
 
-DB = os.environ.get("LB_DB", "/root/data/forward_lilben/lb.sqlite")
-BASE = os.environ.get("LB_HOME", "/root/data/forward_lilben")
+DB = os.environ.get("LB_DB", os.path.join(DATA_ROOT, "forward_lilben", "lb.sqlite"))
+BASE = os.environ.get("LB_HOME", os.path.join(DATA_ROOT, "forward_lilben"))
 REJECT_LOG = os.environ.get("LB_REJECT_LOG") or os.path.join(BASE, "rejected_plans.log")
-BACKUP_DIR = os.environ.get("LB_BACKUP_DIR", "/root/backups")
+BACKUP_DIR = os.environ.get("LB_BACKUP_DIR", os.path.join(ROOT_DIR, "backups"))
 STAGE_CANCELLED = 0
 STAGE_OPEN = 3
 STAGE_TOUCHED = 4

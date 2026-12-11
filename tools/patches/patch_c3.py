@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-# ACCEPT-C3: usuwa legacy scalpScore/swingScore z /root/server.js i /root/backend/scoringRoutes.js
+# ACCEPT-C3: usuwa legacy scalpScore/swingScore z <REPO>/server.js i <REPO>/backend/scoringRoutes.js
 # Bramki: md5 pliku zrodlowego, mtime >= 15 min, idempotencja, atomowy zapis, backup.
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import hashlib, json, os, shutil, subprocess, sys, time
 
 TS = time.strftime("%Y%m%d-%H%M%S")
-BK = "/root/backups/accept-c3-%s" % TS
+BK = os.path.join(ROOT_DIR, "backups", "accept-c3-%s") % TS
 MARK = "ACCEPT-C3 2026-11-30"
 
 def md5(p):
@@ -30,7 +35,7 @@ def backup(path, name):
 report = {"ts": TS, "backup_dir": BK, "changes": []}
 
 # ---------------------------------------------------------------- server.js
-SRV = "/root/server.js"
+SRV = os.path.join(ROOT_DIR, "server.js")
 EXP_SRV = "5b377a8ca19cac65f8cf2e27a90a374b"
 
 src = open(SRV, "r", encoding="utf-8").read()
@@ -43,9 +48,9 @@ if MARK in src:
     report["changes"].append("server.js: juz zpatchowany (idempotencja) - pominiety")
 else:
     if cur != EXP_SRV:
-        sys.exit("GATE FAIL: md5 /root/server.js = %s, oczekiwane %s" % (cur, EXP_SRV))
+        sys.exit("GATE FAIL: md5 <REPO>/server.js = %s, oczekiwane %s" % (cur, EXP_SRV))
     if age_min < 15:
-        sys.exit("GATE FAIL: mtime /root/server.js ma %.1f min (<15 min) - inna karta pisze" % age_min)
+        sys.exit("GATE FAIL: mtime <REPO>/server.js ma %.1f min (<15 min) - inna karta pisze" % age_min)
     a = "// SMA Scores - wszystkie tokeny z sma_config.json (?limit=N, ?symbols=A,B)"
     b = "// Metrics bulk - zwraca spot + perp + vsBTC dla WSZYSTKICH tokenów"
     if src.count(a) != 1 or src.count(b) != 1:
@@ -73,7 +78,7 @@ app.get('/sma-scores/:symbol', (req, res) => smaScoresGone(res, '/sma-scores/:sy
     report["changes"].append("server.js: blok /sma-scores/all + /sma-scores/:symbol -> 410 Gone")
 
 # ------------------------------------------------------ backend/scoringRoutes.js
-SCR = "/root/backend/scoringRoutes.js"
+SCR = os.path.join(ROOT_DIR, "backend", "scoringRoutes.js")
 EXP_SCR = "86ef8ea4b13496bc5d3d3da131b53bfe"
 
 src2 = open(SCR, "r", encoding="utf-8").read()
@@ -114,7 +119,7 @@ report["grep"] = {
     "server.js": sum(open(SRV, encoding="utf-8").read().count(k) for k in ("scalpScore", "swingScore")),
     "scoringRoutes.js": sum(open(SCR, encoding="utf-8").read().count(k) for k in ("scalpScore", "swingScore")),
 }
-for f in ("/root/server.js", "/root/backend/scoringRoutes.js"):
+for f in (os.path.join(ROOT_DIR, "server.js"), os.path.join(ROOT_DIR, "backend", "scoringRoutes.js")):
     r = subprocess.run(["node", "--check", f], capture_output=True, text=True)
     report.setdefault("node_check", {})[f] = {"rc": r.returncode, "err": r.stderr.strip()[:300]}
     if r.returncode != 0:

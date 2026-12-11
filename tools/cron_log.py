@@ -11,7 +11,7 @@ Silnik, który chce zaraportować liczbę przetworzonych wierszy, może wywoła�
 `set_rows(n)` — to jedyna (opcjonalna) zmiana po stronie joba.
 
 Plik journalu: `$CRON_LOG_DIR/journal.jsonl`, domyślnie `<DATA_DIR>/cron_log/journal.jsonl`
-(`DATA_DIR` z env, domyślnie `/root/data`). Rotacja przy `CRON_LOG_MAX_BYTES` (16 MB),
+(`DATA_DIR` z env, domyślnie `<DATA_DIR>`). Rotacja przy `CRON_LOG_MAX_BYTES` (16 MB),
 trzymane `CRON_LOG_KEEP` (2) pliki.
 
 Schemat linii (kontrakt /api/v1/state → jobs[]):
@@ -34,6 +34,11 @@ API w jobie (opcjonalne):
   with run("moj_job") as r:            # alternatywa dla wrappera: start+end w procesie
       ...; r.rows = 196
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 from __future__ import annotations
 
 import argparse
@@ -55,8 +60,7 @@ HOST = socket.gethostname()
 
 # --------------------------------------------------------------------- ścieżki
 def data_dir() -> Path:
-    return Path(os.environ.get("DATA_DIR") or DATA_ROOT = os.environ.get("HL_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
-DATA_ROOT)
+    return Path(os.environ.get("DATA_DIR") or DATA_ROOT)
 
 
 def log_dir() -> Path:

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// /root/verify/axes_parity.mjs — DOWÓD DoD karty t_481e93a8:
+// <REPO>/verify/axes_parity.mjs — DOWÓD DoD karty t_481e93a8:
 // „identyczne wyniki 3 osi między serwerem (axes.mjs) a klientem
 //  (scoringCore.js → calcThreeAxes) albo brak duplikacji logiki w kliencie”.
 //
@@ -8,12 +8,12 @@
 //      `src/axes-canonical.mjs` to TA SAMA funkcja (===). Dowód „jednego źródła”.
 //   B. GRID — wartościowa siatka wejść: serwerowe `computeAxes(flat)` vs
 //      klientskie `calcThreeAxes(indicatorsShape)`; porównanie po `round2`.
-//   C. REALNE ŚWIECE Z PROD — dla każdego tokenu z `/root/data/universe.json`
+//   C. REALNE ŚWIECE Z PROD — dla każdego tokenu z `<DATA_DIR>/universe.json`
 //      × 4 TF: `indicatorSet()` z refresh.mjs → `computeAxes` vs `calcThreeAxes`.
 //   D. ZGODNOŚĆ Z BAZĄ — wartości policzone przez `computeAxes` vs to, co leży
 //      w `score_cache` dla aktywnego `config_hash` (round2).
 //
-// Uruchomienie: node /root/verify/axes_parity.mjs [--json]
+// Uruchomienie: node <REPO>/verify/axes_parity.mjs [--json]
 // Exit: 0 = wszystkie warunki PASS, 1 = FAIL.
 
 import fs from 'node:fs';
@@ -31,8 +31,8 @@ const refreshMod = await import(path.join(ROOT, 'scoring/refresh.mjs'));
 const cacheMod = await import(path.join(ROOT, 'scoring/score_cache.mjs'));
 const { DEFAULT_SCORING_CONFIG } = await import(path.join(ROOT, 'src/scoringEngine.js'));
 
-const DATA_DIR = process.env.HL_DATA || path.resolve(__dirname, '..', 'data');
-const SCORE_DB = process.env.SCORE_DB || path.resolve(__dirname, '..', 'data', 'scoring', 'score.sqlite');
+const DATA_DIR = process.env.HL_DATA || DATA_DIR;
+const SCORE_DB = process.env.SCORE_DB || path.join(DATA_DIR, 'scoring', 'score.sqlite');
 const TFS = ['15m', '1h', '3h', '1d'];
 
 const problems = [];

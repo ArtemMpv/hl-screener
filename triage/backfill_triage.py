@@ -7,7 +7,7 @@ odtwarza dla kazdego wejscia aparat Billa (lb_context) i liczy score_q/tier
 DOKLADNIE ta sama funkcja co produkcja (triage_core). Wynik:
   - tabela stage_outcomes      (trafnosc per etap, sekcja D drill-downu)
   - tabela backfill_calibration (WR / mediana / PF per tier)
-  - /root/data/triage/calibration.json (raport)
+  - <DATA_DIR>/triage/calibration.json (raport)
 
 v2 (26.11.2026, SPEC §2a + karta t_964701a7 KROK 3):
   - wejscie bez zmian: aparat wolany z `entry = p["entry"]` (cena fillu silnika),
@@ -24,6 +24,11 @@ v2 (26.11.2026, SPEC §2a + karta t_964701a7 KROK 3):
 
 Silniki sa tylko CZYTANE (mode=ro).
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import json
 import os
 import sqlite3
@@ -35,10 +40,10 @@ import numpy as np
 import triage_core as TC
 import triage_data as TD
 
-sys.path.insert(0, "/root/research/lil_ben/pb")
+sys.path.insert(0, os.path.join(ROOT_DIR, "research", "lil_ben", "pb"))
 import lb_context as LB
 
-TRIAGE_DIR = os.environ.get("TRIAGE_DIR", "/root/data/triage")
+TRIAGE_DIR = os.environ.get("TRIAGE_DIR", os.path.join(DATA_ROOT, "triage"))
 DB_PATH = os.path.join(TRIAGE_DIR, "triage.sqlite")
 OUT = os.path.join(TRIAGE_DIR, "calibration.json")
 WINDOW = 800   # barow wstecz podawanych do lb_context
@@ -87,8 +92,8 @@ def daily_chg(token, ms):
 def load_positions():
     """(source, token, side, tf, entry_ms, entry, sl, tp1, net_pct, atr_db)"""
     out = []
-    specs = [("v31", "/root/data/forward_v31/v31.sqlite", "1h"),
-             ("lilben", "/root/data/forward_lilben/lb.sqlite", "2h")]
+    specs = [("v31", os.path.join(DATA_ROOT, "forward_v31", "v31.sqlite"), "1h"),
+             ("lilben", os.path.join(DATA_ROOT, "forward_lilben", "lb.sqlite"), "2h")]
     for name, path, tf in specs:
         if not os.path.exists(path):
             continue

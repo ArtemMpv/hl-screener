@@ -13,6 +13,11 @@ ZERO surowych świec: cena/OHLC nie są kopiowane — do LLM nie idą.
 Karta: t_4eac83cf (T3).
 """
 
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 from __future__ import annotations
 
 import json
@@ -21,7 +26,7 @@ import sqlite3
 import time
 from typing import Any, Dict, List, Optional
 
-DEFAULT_OBS_DB = os.environ.get("OBS_DB", "/root/data/observations/obs.sqlite")
+DEFAULT_OBS_DB = os.environ.get("OBS_DB", os.path.join(DATA_ROOT, "observations", "obs.sqlite"))
 KINDS = ("struktura", "propozycja", "alert")
 
 

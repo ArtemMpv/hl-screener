@@ -1,7 +1,9 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * levelsRoutes.js — POZIOMY D/W/M/Q/Y + pivoty 3h/1d jako warstwa OPISOWA (karta t_9d29ffc9)
  *
- * CO TO JEST: wystawienie gotowego pliku `/root/data/levels/levels.json`
+ * CO TO JEST: wystawienie gotowego pliku `<DATA_DIR>/levels/levels.json`
  * (policzonego przez `levels_measure.py`, karta t_6d1a56a6) przez API, żeby tabela
  * tokenów mogła pokazać kolumnę `POZIOMY` i 12 najbliższych pivotów w rozwinietym wierszu.
  *
@@ -9,7 +11,7 @@
  *  - NIE liczy poziomów (plik jest gotowy; przeliczanie w Node = ryzyko rozjazdu ze źródłem),
  *  - NIE wystawia `score` / `tier` / `signal` / `direction` — to warstwa opisowa,
  *    nic z tego pliku nie wchodzi do `candidates` / `observations` / score triage,
- *  - NIE zapisuje niczego (zero zapisów do /root/data).
+ *  - NIE zapisuje niczego (zero zapisów do <DATA_DIR>).
  *
  * Endpoint:
  *   GET /api/v1/levels                 — 179 tokenów + pivoty (1d i 3h)
@@ -292,7 +294,7 @@ export function setupLevelsRoutes(app, opts = {}) {
    *
    * Osobna trasa, bo to osobne źródło (silnik liq_levels, plik levels_vp.json).
    * Warstwa OPISOWA: zero wpływu na score/triage; UI używa jej w bloku PŁYNNOŚĆ
-   * widoku setupu. Nie montujemy nowego modułu w /root/server.js — trasa żyje
+   * widoku setupu. Nie montujemy nowego modułu w <REPO>/server.js — trasa żyje
    * w tym samym module co POZIOMY, żeby deploy był jednym plikiem + jednym restartem.
    */
   app.get(['/api/v1/liq-levels', '/api/v1/liq-levels/'], (req, res) => {

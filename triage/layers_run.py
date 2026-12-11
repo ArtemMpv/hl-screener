@@ -7,13 +7,18 @@ ZERO LLM: modul nie importuje klienta modelu ani nie wywoluje sieci
 (jedyna siec to opcjonalne pobranie swiec z dysku lokalnego).
 
 Uzycie:
-  python3 layers_run.py --window-h 24 --out /root/data/observations/triage_layers.json
+  python3 layers_run.py --window-h 24 --out <OBS_DIR>/triage_layers.json
 
 Zrodla:
   obs.sqlite  -> observations (kind struktura/propozycja/alert) w oknie
-  /root/data/<TOKEN>/perp/hyperliquid/<tf>/data.json -> swiece do warstw
+  <DATA_DIR>/<TOKEN>/perp/hyperliquid/<tf>/data.json -> swiece do warstw
                 ze swiec (BB compression, percentyl RSI)
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import argparse
 import json
 import os
@@ -24,9 +29,8 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layers_core as LC   # noqa: E402
 
-OBS_DB = os.environ.get("OBS_DB", "/root/data/observations/obs.sqlite")
-DATA_DIR = os.environ.get("TRIAGE_DATA_DIR", DATA_ROOT = os.environ.get("HL_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
-DATA_ROOT)
+OBS_DB = os.environ.get("OBS_DB", os.path.join(DATA_ROOT, "observations", "obs.sqlite"))
+DATA_DIR = os.environ.get("TRIAGE_DATA_DIR", DATA_ROOT)
 
 
 def load_candles(token, tf, data_dir=DATA_DIR):
@@ -112,7 +116,7 @@ def run(window_h=24, out_path=None, db=OBS_DB, data_dir=DATA_DIR, now_ms=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--window-h", type=float, default=24)
-    ap.add_argument("--out", default="/root/data/observations/triage_layers.json")
+    ap.add_argument("--out", default=os.path.join(DATA_ROOT, "observations", "triage_layers.json"))
     ap.add_argument("--db", default=OBS_DB)
     ap.add_argument("--data-dir", default=DATA_DIR)
     a = ap.parse_args()

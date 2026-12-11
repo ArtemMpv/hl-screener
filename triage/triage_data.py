@@ -5,6 +5,11 @@
 Czyta WYLACZNIE dane, ktore juz sa na dysku (albo lokalne API 54450) — nie
 dotyka silnikow produkcyjnych ani ich baz poza odczytem.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import json
 import os
 import sys
@@ -13,8 +18,7 @@ import urllib.request
 import numpy as np
 import pandas as pd
 
-DATA_DIR = os.environ.get("TRIAGE_DATA_DIR", DATA_ROOT = os.environ.get("HL_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
-DATA_ROOT)
+DATA_DIR = os.environ.get("TRIAGE_DATA_DIR", DATA_ROOT)
 API_BASE = os.environ.get("TRIAGE_API_BASE", "http://localhost:54450")
 TFS = ("15m", "1h", "3h", "1d")
 

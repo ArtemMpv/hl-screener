@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Patch /root/server.js: rejestracja tras SPOT (backend/spotRoutes.js).
+"""Patch <REPO>/server.js: rejestracja tras SPOT (backend/spotRoutes.js).
 
 Zasady z karty t_b0d08565:
   - edycja tylko na wolnym pliku (mtime >= 15 min),
   - brak zmian w logice silnikow, zero zmian w cronach,
   - idempotentny: drugi przebieg nic nie zmienia.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import hashlib
 import os
 import re
 import sys
 import time
 
-SERVER = '/root/server.js'
+SERVER = os.path.join(ROOT_DIR, 'server.js')
 EXPECTED_MD5 = '63075b04d4cbd4e9da446ae4e9b250f5'
 FREE_MIN = 15
 

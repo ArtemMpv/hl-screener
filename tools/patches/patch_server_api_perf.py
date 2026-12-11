@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Patch /root/server.js — API perf (30.11.2026).
+"""Patch <REPO>/server.js — API perf (30.11.2026).
 Idempotentny: każdy anchor musi wystąpić DOKŁADNIE raz, inaczej exit 1 bez zapisu.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import sys, re, shutil, os, time
 
-SRC = '/root/server.js'
+SRC = os.path.join(ROOT_DIR, 'server.js')
 
 HUNKS = []
 
@@ -110,7 +115,7 @@ def main():
         print('brak zmian (już zapatczowane?)'); sys.exit(1)
 
     ts = time.strftime('%Y%m%d-%H%M%S')
-    bakdir = f'/root/backups/server-api-perf-{ts}'
+    bakdir = fos.path.join(ROOT_DIR, 'backups', 'server-api-perf-{ts}')
     os.makedirs(bakdir, exist_ok=True)
     shutil.copy2(SRC, os.path.join(bakdir, 'server.js'))
     print(f'backup: {bakdir}/server.js')
@@ -118,6 +123,6 @@ def main():
     tmp = SRC + '.patching'
     open(tmp, 'w', encoding='utf-8').write(out)
     os.replace(tmp, SRC)
-    print('zapisano /root/server.js')
+    print('zapisano <REPO>/server.js')
 
 main()

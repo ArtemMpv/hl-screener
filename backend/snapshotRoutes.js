@@ -1,13 +1,15 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * snapshotRoutes.js — autonomiczny kolektor snapshotow makro + TRWALY status.
  *
  * Problem (R1, zbadane 25.11 na VPS): makro-panele (OI, market cap, orderbook,
  * funding) odswiezaly sie tylko wewnatrz `POST /update-all` (przycisk CRYPTO START,
  * ~kilka minut, pelna historia 177 tokenow), a status zyl wylacznie w pamieci
- * (`updateAllStatus` w /root/server.js) => po restarcie node `lastRun: null`.
+ * (`updateAllStatus` w <REPO>/server.js) => po restarcie node `lastRun: null`.
  *
  * Ten modul daje:
- *   1. TRWALY status w /root/data/update_status.json (atomowy zapis tmp+rename),
+ *   1. TRWALY status w <DATA_DIR>/update_status.json (atomowy zapis tmp+rename),
  *      czytany przez `GET /update-all-status` i `GET /api/v1/state` (sources[]),
  *   2. tanie endpointy per zrodlo: POST /snapshot/{oi,marketcap,orderbook,funding},
  *   3. wpisy crona co 15 min (oi, marketcap) i co godzine (orderbook, funding).

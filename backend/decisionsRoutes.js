@@ -1,4 +1,6 @@
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * Decisions routes — backend API for Decisions & Anomaly Tracker (Paper Trading + Anomaly Tracker)
  * Mounted under /api/v1/decisions and /api/v1/journal
@@ -12,10 +14,10 @@ import fs from 'fs';
 const PY_READER = `
 import sqlite3, json, sys, os
 
-lb_path = path.join(__dirname, '..', 'data'/forward_lilben/lb.sqlite)
-obs_path = path.join(__dirname, '..', 'data'/observations/obs.sqlite)
+lb_path = path.join(__dirname, '..', 'data', 'forward_lilben', 'lb.sqlite')
+obs_path = path.join(__dirname, '..', 'data', 'observations', 'obs.sqlite')
 anom_file = path.join(__dirname, '..', 'anomalies.json')
-ichi_path = os.environ.get('HL_ICHIMOKU_RSI_DB', path.join(__dirname, '..', 'data'/ichimoku_rsi/ichimoku_rsi.sqlite))
+ichi_path = os.environ.get('HL_ICHIMOKU_RSI_DB', path.join(__dirname, '..', 'data', 'ichimoku_rsi', 'ichimoku_rsi.sqlite'))
 
 res = {
     'ts': '',
@@ -181,7 +183,7 @@ if os.path.exists(ichi_path):
                                'last_run': None, 'error': str(e)}
 
 # 4. v34 — klucz zachowany dla kompatybilnosci wstecznej (null gdy brak)
-v34_path = path.join(__dirname, '..', 'data'/forward_v34/v34.sqlite)
+v34_path = path.join(__dirname, '..', 'data', 'forward_v34', 'v34.sqlite')
 if os.path.exists(v34_path):
     res['v34'] = {'exists': True, 'db': v34_path}
 else:

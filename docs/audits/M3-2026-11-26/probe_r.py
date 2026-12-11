@@ -1,6 +1,6 @@
 import sqlite3, json, collections, statistics
 
-c = sqlite3.connect("file:/root/data/observations/obs.sqlite?mode=ro", uri=True)
+c = sqlite3.connect("file:<OBS_DIR>/obs.sqlite?mode=ro", uri=True)
 c.row_factory = sqlite3.Row
 rows = [dict(r) for r in c.execute("select * from observations where outcome_price is not null and outcome is not null")]
 

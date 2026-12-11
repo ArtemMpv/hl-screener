@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sprawdza, czy lokalne repo jest zgodne z produkcja (VPS /root).
+"""Sprawdza, czy lokalne repo jest zgodne z produkcja (VPS <REPO>).
 
 Uzycie:
     python3 tools/check_sync.py            # tylko sprawdzenie, kod wyjscia 0/1
@@ -8,13 +8,18 @@ Uzycie:
 Wymaga: sshpass + haslo w Keychain (VPS-IONOS / root).
 Zrodlo prawdy = VPS. Ten skrypt NIGDY nic nie wysyla - tylko czyta.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import hashlib
 import os
 import subprocess
 import sys
 import tempfile
 
-HOST = os.environ.get("VPS_SSH_HOST", "root@localhost")
+HOST = "root@127.0.0.1"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SSH_OPTS = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"]
 
@@ -91,9 +96,9 @@ def main():
 
     if do_fetch:
         print("Pobieram swiezy stan z VPS...")
-        fetch(be, "/root/backend")
-        fetch(src, "/root/src")
-        # tylko konkretne pliki z /root - nie caly katalog (moglby ciagnac GB)
+        fetch(be, os.path.join(ROOT_DIR, "backend"))
+        fetch(src, os.path.join(ROOT_DIR, "src"))
+        # tylko konkretne pliki z <REPO> - nie caly katalog (moglby ciagnac GB)
         ssh("true")  # sprawdzenie lacza
         env = dict(os.environ)
         env["SSHPASS"] = subprocess.check_output(
@@ -101,7 +106,7 @@ def main():
         ).decode().strip()
         for name in ("server.js", "mf_sectors.mjs", "package.json"):
             subprocess.run(["sshpass", "-e", "scp"] + SSH_OPTS
-                           + [HOST + ":/root/" + name, os.path.join(tmp, name)],
+                           + [HOST + ":<REPO>/" + name, os.path.join(tmp, name)],
                            capture_output=True, env=env, timeout=120)
 
     if not do_fetch:
@@ -131,7 +136,7 @@ def main():
     if bad:
         print("WYNIK: repo NIE zgadza sie z produkcja (%d problemow)."
               % bad)
-        print("Nie deployuj z repo. Zrodlo prawdy = VPS /root.")
+        print("Nie deployuj z repo. Zrodlo prawdy = VPS <REPO>.")
         return 1
     print("WYNIK: repo zgadza sie z produkcja.")
     return 0

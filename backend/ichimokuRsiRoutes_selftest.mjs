@@ -15,7 +15,7 @@
  *
  * Uruchomienie:
  *   node --experimental-sqlite backend/ichimokuRsiRoutes_selftest.mjs
- *   (na VPS: node --experimental-sqlite /root/backend/ichimokuRsiRoutes_selftest.mjs)
+ *   (na VPS: node --experimental-sqlite <REPO>/backend/ichimokuRsiRoutes_selftest.mjs)
  */
 import fs from 'fs'
 import os from 'os'

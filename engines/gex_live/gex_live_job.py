@@ -2,10 +2,10 @@
 """Cykl godzinowy GEX live (BTC/ETH z Deribit) — wersja v2 (karta t_e29ce620).
 
 Zapisuje:
-  $HL_DATA/gex_live/latest.json    — czyta /gex-snapshot (schemat bez zmian)
-  $HL_DATA/gex_live/status.json    — status ostatniego przebiegu (czyta /api/v1/state i /gex-snapshot)
-  $HL_DATA/gex_live/runs.jsonl     — historia przebiegow (1 linia JSON = 1 przebieg, rotacja 2000 linii)
-  $HL_DATA/gex_history/YYYY-MM-DD.json — dzienna historia (format jak dawniej)
+  <DATA_DIR>/gex_live/latest.json    — czyta /gex-snapshot (schemat bez zmian)
+  <DATA_DIR>/gex_live/status.json    — status ostatniego przebiegu (czyta /api/v1/state i /gex-snapshot)
+  <DATA_DIR>/gex_live/runs.jsonl     — historia przebiegow (1 linia JSON = 1 przebieg, rotacja 2000 linii)
+  <DATA_DIR>/gex_history/YYYY-MM-DD.json — dzienna historia (format jak dawniej)
 
 DLACZEGO v2: stara wersja nie logowala NIC przed rozpoczeciem pracy, wiec
 `timeout 900` ubijal ja bez sladu ("cicho martwy 11 dni"). Teraz PIERWSZA
@@ -19,6 +19,11 @@ Kody wyjscia:
   3 — blad krytyczny (wyjatek) — latest.json NIE zostaje nadpisany
 """
 
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import datetime
 import json
 import os
@@ -28,16 +33,15 @@ import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Kolejnosc ma znaczenie: katalog wlasny joba MUSI byc pierwszy w sys.path,
-# inaczej `import gex_live` lapie kopie z katalogu HL_ROOT (stara wersja) — przypadek
+# inaczej `import gex_live` lapie kopie z <REPO> (stara wersja) — przypadek
 # zlapany w tescie sandboxowym 2026-12-01.
-for _p in (os.environ.get("HL_ROOT", os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), HERE):
+for _p in (ROOT_DIR, HERE):
     if _p in sys.path:
         sys.path.remove(_p)
     sys.path.insert(0, _p)
 import gex_live  # noqa: E402
 
-LIVE_DIR = os.environ.get("GEX_LIVE_DIR", os.path.join(DATA_ROOT = os.environ.get("HL_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
-DATA_ROOT, "gex_live"))
+LIVE_DIR = os.environ.get("GEX_LIVE_DIR", os.path.join(DATA_ROOT, "gex_live"))
 HIST_DIR = os.environ.get("GEX_HIST_DIR", os.path.join(DATA_ROOT, "gex_history"))
 LATEST = os.path.join(LIVE_DIR, "latest.json")
 STATUS = os.path.join(LIVE_DIR, "status.json")

@@ -3,7 +3,7 @@
 """forward_v34.py — Silnik strategii v34 (F1 Live Shadow Execution).
 
 Zintegrowana brama wejścia i macierz zbieżności ze score_cache:
-- Odczytuje bazę scoringu /root/data/scoring/score.sqlite przez score_client.
+- Odczytuje bazę scoringu <DATA_DIR>/scoring/score.sqlite przez score_client.
 - Normalizuje scoring do skali -100 .. +100.
 - Rejestruje stan zbieżności i wykryty wzorzec rynkowy (Pattern Finder):
   * PATERN_A_CONTINUATION (Pełna zgodność trendu)
@@ -13,6 +13,11 @@ Zintegrowana brama wejścia i macierz zbieżności ze score_cache:
 - Brama wejścia dopuszcza wejście przy pełnej zgodności LUB dywergencji sweepowej,
   blokując niepotwierdzone setupy sprzeczne.
 """
+import os as _os
+ROOT_DIR = _os.environ.get("HL_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+DATA_ROOT = _os.environ.get("HL_DATA", _os.path.join(ROOT_DIR, "data"))
+OBS_ROOT = _os.environ.get("OBS_DIR", _os.path.join(ROOT_DIR, "observations"))
+
 import os
 import sys
 import sqlite3
@@ -44,7 +49,7 @@ except ImportError:
             'note': 'Fallback'
         }
 
-DB_PATH = os.environ.get("V34_DB", "/root/data/forward_v34/v34.sqlite")
+DB_PATH = os.environ.get("V34_DB", os.path.join(DATA_ROOT, "forward_v34", "v34.sqlite"))
 
 def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)

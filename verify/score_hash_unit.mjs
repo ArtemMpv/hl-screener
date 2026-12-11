@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// /root/verify/score_hash_unit.mjs — DOWÓD DoD karty t_481e93a8 dla `config_hash`.
+// <REPO>/verify/score_hash_unit.mjs — DOWÓD DoD karty t_481e93a8 dla `config_hash`.
 //
 // „Test zmiany konfiguracji /api/v1/score/config (i powrotu do default) potwierdza,
 //  że /api/v1/score/batch nigdy nie zwraca pustych/wyzerowanych wyników podczas
@@ -21,7 +21,7 @@
 //                        i `pending_config_hash` = hash nowej konfiguracji.
 //   5. STATUS          — /api/v1/score/status liczy wiersze dla serwowanej hashy.
 //
-// Uruchomienie: node /root/verify/score_hash_unit.mjs
+// Uruchomienie: node <REPO>/verify/score_hash_unit.mjs
 // Exit: 0 = PASS, 1 = FAIL.
 
 import fs from 'node:fs';
@@ -32,7 +32,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const SRC_DB = process.env.SCORE_DB_SRC || path.resolve(__dirname, '..', 'data', 'scoring', 'score.sqlite');
+const SRC_DB = process.env.SCORE_DB_SRC || path.join(DATA_DIR, 'scoring', 'score.sqlite');
 
 const problems = [];
 const steps = [];

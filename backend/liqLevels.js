@@ -1,8 +1,10 @@
+import { fileURLToPath } from 'node:url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 /**
  * liqLevels.js — POZIOMY PŁYNNOŚCI (VPOC / VAH / VAL / naked POC / POI) jako warstwa OPISOWA
  * (karta t_62ec8d6b — „WIDOK SETUPU", blok 4: PŁYNNOŚĆ).
  *
- * CO TO JEST: wystawienie gotowego pliku `/root/data/liq_levels/levels_vp.json`
+ * CO TO JEST: wystawienie gotowego pliku `<DATA_DIR>/liq_levels/levels_vp.json`
  * (policzonego przez silnik poziomów płynności, karta t_112c6db8) przez API,
  * żeby widok setupu mógł pokazać profil wolumenu obok geometrii planu.
  *
@@ -10,7 +12,7 @@
  *  - NIE liczy profilu (plik jest gotowy; liczenie w Node = rozjazd ze źródłem),
  *  - NIE wystawia `score` / `tier` / `signal` / `direction` — to warstwa opisowa,
  *    nic z tego pliku nie wchodzi do `candidates` / `observations` / score triage,
- *  - NIE zapisuje niczego (zero zapisów do /root/data).
+ *  - NIE zapisuje niczego (zero zapisów do <DATA_DIR>).
  *
  * BIAŁA LISTA PÓL: cokolwiek spoza niej nie opuszcza modułu.
  * Brak pliku / nieparsowalny JSON => jawny `missing_reason` + `tokens: {}`,
