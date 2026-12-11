@@ -12,24 +12,38 @@
     "lint": "eslint src/"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.7.0",
-    "eslint": "^8.57.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "eslint": "^9.36.0",
     "eslint-plugin-react": "^7.33.2",
-    "jsdom": "^24.0.0",
-    "vite": "^5.4.21",
-    "vitest": "^1.4.0"
+    "jsdom": "^26.1.0",
+    "vite": "^7.1.0",
+    "vitest": "^4.1.12"
   },
   "dependencies": {
-    "ccxt": "^4.5.51",
+    "ccxt": "^4.5.97",
     "compression": "^1.7.4",
-    "cors": "^2.8.6",
+    "cors": "^2.8.5",
     "express": "^5.2.1",
     "hyperliquid": "^1.7.7",
     "lightweight-charts": "^5.2.0",
-    "mime": "^4.1.0",
-    "node-cron": "^4.2.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "technicalindicators": "^3.1.0"
+  },
+  "overrides": {
+    "ws": "^8.23.2",
+    "undici": "^7.29.1",
+    "tinypool": "^2.2.0",
+    "source-map-js": "^1.2.2",
+    "brace-expansion": "^1.1.21",
+    "glob": "^11.0.3",
+    "js-yaml": "^4.1.0",
+    "cross-spawn": "^7.1.1",
+    "esbuild": "^0.25.0",
+    "follow-redirects": "^1.16.2",
+    "axios": "^1.20.0",
+    "body-parser": "^2.4.0",
+    "proxy-addr": "^2.0.8",
+    "qs": "^6.16.0"
   }
 }

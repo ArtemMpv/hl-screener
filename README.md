@@ -53,9 +53,30 @@ i własne progi kwalifikacji. Podgląd na żywo pokazuje, kto spełnia próg.
 Status każdego silnika (`ok` / `stale` / `archived`), świeżość per silnik,
 luki w danych. Aplikacja **nie udaje**, że wszystko działa — pokazuje, co jest opóźnione.
 
-### Makro
+### Makro — panorama rynku
 
 ![Makro](docs/screenshots/05-makro.png)
+
+Pełny pulpit makro: 3 osie rynku (EXTREMITY / TREND / FLOW), dominacja BTC
+spot vs futures, wykres OI, skaner RSI+VOL, sesje (Azja/Londyn/NY) i przepływ
+kapitału per sektor.
+
+![Makro — dane szczegółowe](docs/screenshots/07-makro-dane.png)
+
+### Silniki — tabela statusów
+
+![Silniki — tabela](docs/screenshots/08-silniki-szczegoly.png)
+
+Status 6 silników (wersja reguł, ostatni przebieg, liczba sygnałów, błędy,
+suma kontrolna MD5, harmonogram cron) + karty szczegółowe
+Ichimoku+RSI i Bollinger Confirm.
+
+### Paper trading — dziennik pozycji
+
+![Dziennik paper trading](docs/screenshots/06-dziennik-paper-trading.png)
+
+Krzywa kapitału (equity curve), metryki PnL / fees / funding / max drawdown
+i tabela otwartych pozycji z R-multiple, rozmiarem i wiekiem pozycji.
 
 ---
 
@@ -63,13 +84,13 @@ luki w danych. Aplikacja **nie udaje**, że wszystko działa — pokazuje, co je
 
 | Warstwa | Technologia |
 |---|---|
-| Frontend | React 18 + Vite 5, własne renderery canvas (bez CDN) |
-| Backend | Node.js + Express 5 (ESM), `node-cron` |
+| Frontend | React 18 + Vite 7, własne renderery canvas (bez CDN) |
+| Backend | Node.js 22 + Express 5 (ESM) |
 | Rynek danych | Hyperliquid public API, CCXT, CoinGlass (opcjonalnie) |
 | Wskaźniki | `technicalindicators`, własne implementacje wariantów |
 | Silniki (Python) | `engines/` — GEX live, Ichimoku+RSI, forward replay, profile symboli |
 | Baza | SQLite (obserwacje, scoring cache, decyzje) |
-| Testy | Vitest + własne selftesty (`.mjs` / `.py`) |
+| Testy | Vitest 4 + własne selftesty (`.mjs` / `.py`) |
 
 ---
 
@@ -78,9 +99,9 @@ luki w danych. Aplikacja **nie udaje**, że wszystko działa — pokazuje, co je
 ### Backend
 
 ```bash
-npm install
-cp .env.example .env      # uzupełnij COINGLASS_API_KEY jeśli chcesz funding rates
-node server.js            # backend na :54450
+npm ci --legacy-peer-deps   # --legacy-peer-deps: npm 10.x ma bug w peer-resolution dla vitest 4
+cp .env.example .env        # uzupełnij COINGLASS_API_KEY jeśli chcesz funding rates
+node server.js              # backend na :54450
 ```
 
 ### Frontend
@@ -105,6 +126,9 @@ Wszystkie adresy i klucze idą przez zmienne środowiskowe — patrz `.env.examp
 | `DATA_DIR` | katalog na dane runtime (bazy, cache, historię) |
 | `COINGLASS_API_KEY` | klucz CoinGlass (opcjonalny) |
 | `UI_PUBLIC_ORIGIN` | publiczny origin UI w linkach panelu |
+| `OBS_DIR` / `OBS_DB` | katalog i baza obserwacji |
+| `ROOT_DIR` / `SYSTEM_STATE_PATH` | korzeń projektu i plik heartbeat |
+| `HL_ROOT` / `HL_DATA` | ścieżki dla silników Python |
 
 ---
 

@@ -14,11 +14,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
+      # npm 10.x ma znany bug w peer-resolution dla vitest 4 (arborist edgesOut).
+      # --legacy-peer-deps omija ten problem; lockfile jest autorytatywny.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build frontend
         run: npm run build
@@ -28,3 +30,22 @@ jobs:
 
       - name: Scoring parity selftest
         run: node backend/scoringService_selftest.mjs
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Backend smoke test
+        run: |
+          PORT=59999 node server.js &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://127.0.0.1:59999/; then
+              echo "backend OK"
+              kill $SERVER_PID
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "backend did not start"
+          kill $SERVER_PID || true
+          exit 1
