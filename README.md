@@ -22,6 +22,43 @@ każda wartość ma swój wariant i swój kontrakt. Setupy są *planami warunkow
 
 ---
 
+## Zrzuty ekranu
+
+### Pulpit / Terminal — stan rynku
+
+![Pulpit](docs/screenshots/01-rynek.png)
+
+Regim rynku (RISK-OFF / NEUTRAL / RISK-ON), breadth, sesja, świeżość danych — wszystko
+na jednym pasku, żeby operator wiedział, czy liczby w ogóle coś znaczą.
+
+### Tabela tokenów — ranking
+
+![Tabela tokenów](docs/screenshots/02-tabela-tokenow.png)
+
+179 tokenów z Hyperliquid. Trend, Extremity, Flow, wolumen, OI, imbalance księgi zleceń,
+funding, poziomy D/W/M — wszystko w jednym rzędzie.
+
+### Model scoringowy — 3 ortogonalne osie
+
+![Model scoringowy](docs/screenshots/03-model-scoring.png)
+
+Model redukuje 9 wskaźników do **3 niezależnych osi**: TREND, EXTREMITY, FLOW.
+Każda ma własny profil (Reversal / Momentum / Breakout), własne wagi (-1.0 … +1.0)
+i własne progi kwalifikacji. Podgląd na żywo pokazuje, kto spełnia próg.
+
+### Silniki — status i diagnostyka
+
+![Silniki](docs/screenshots/04-silniki.png)
+
+Status każdego silnika (`ok` / `stale` / `archived`), świeżość per silnik,
+luki w danych. Aplikacja **nie udaje**, że wszystko działa — pokazuje, co jest opóźnione.
+
+### Makro
+
+![Makro](docs/screenshots/05-makro.png)
+
+---
+
 ## Stack
 
 | Warstwa | Technologia |
