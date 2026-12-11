@@ -1,0 +1,43 @@
+--- /root/backups/server-forming-alltf-20261126-081706/server.js	2026-11-26 03:34:03.886746911 +0000
++++ /root/server.js	2026-11-26 08:17:06.458543855 +0000
+@@ -2526,6 +2526,28 @@
+       console.log('[INDICATORS] Aggregated 1h -> 3h (UTC buckets):', candles.length)
+     }
+     
++    // ═══ P0 (26.11.2026, t_aa8377bc): forming bar NIE WCHODZI DO WSKAŹNIKÓW — DLA WSZYSTKICH TF
++    // Dotąd forming odrzucała wyłącznie gałąź agregacji 3h (dropForming), więc RSI/SMA/EMA
++    // 15m/1h/1d liczyły się z niedomkniętej świecy — jej close/high/low zmieniają się do końca
++    // interwału, więc score skakał w trakcie świecy i łamał SPEC §2 (score z ZAMKNIĘTEJ świecy).
++    // Zmierzone 26.11: 154/179 tokenów miało ostatni bar z forming=1.
++    const TF_MS_IND = { '15m': 900000, '1h': 3600000, '1d': 86400000 }
++    const indTfMs = TF_MS_IND[actualTimeframe] || 3600000
++    const indNow = Date.now()
++    const candlesBeforeFormingFilter = candles.length
++    candles = candles.filter(c => {
++      const ts = Number(c[0])
++      if (!Number.isFinite(ts)) return false
++      const flagged = c.length > 6 && c[6] !== undefined && c[6] !== null && Number(c[6]) === 1
++      const stillOpen = ts + indTfMs > indNow // stare wpisy 6-polowe: brak flagi -> decyduje czas
++      return !flagged && !stillOpen
++    })
++    const formingDropped = candlesBeforeFormingFilter - candles.length
++    if (formingDropped > 0) console.log('[INDICATORS] forming odrzucony:', formingDropped, 'TF:', timeframe)
++    if (candles.length < 26) {
++      return res.json({ error: 'Not enough data after forming filter: ' + candles.length })
++    }
++
+     console.log('[INDICATORS] Raw candles:', candles.length)
+     
+     // Parse OHLCV and filter invalid values
+@@ -3018,6 +3040,11 @@
+       }
+     }
+     
++    // Diagnostyka P0 (26.11.2026): dowód, że bar formujący nie wszedł do wskaźników.
++    indicators._candles_used = candles.length
++    indicators._forming_dropped = formingDropped
++    indicators._last_candle_ts = candles.length ? Number(candles[candles.length - 1][0]) : null
++    indicators._last_candle_closed = true
+     res.json(indicators)
+   } catch (e) {
+     res.status(500).json({ error: e.message })

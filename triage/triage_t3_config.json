@@ -1,0 +1,101 @@
+{
+  "_comment": "Konfiguracja T3 triage (t_4eac83cf). Progi szablonów i scoringu SĄ TUTAJ, nie w kodzie. Zmiana pliku = zmiana zachowania, bez deployu kodu.",
+  "version": 1,
+  "scale": {
+    "min": 0,
+    "max": 100,
+    "meaning": "signal_confidence = szacowana skuteczność setupu w % (nie punkty score_q)"
+  },
+  "scoring": {
+    "min_engines": 2,
+    "min_layers": 2,
+    "baseline_points": 12,
+    "points_per_engine": 8,
+    "points_per_layer": 4,
+    "points_per_template": 6,
+    "tf_agreement_full": 100,
+    "points_tf_agreement_full": 6,
+    "direction_agreement_full": 100,
+    "points_direction_agreement_full": 4,
+    "freshness_full_h": 6,
+    "points_freshness_full": 5,
+    "bb_compression_strong_pct": 70,
+    "points_bb_strong": 8,
+    "points_divergence": 6,
+    "score_q_strong": 50,
+    "points_score_q_strong": 5,
+    "score_q_weak": 30,
+    "penalty_score_q_weak": 5
+  },
+  "templates": [
+    {
+      "id": "bb_squeeze_rsi_divergence",
+      "priority": 100,
+      "weight": 18,
+      "when": [
+        {"feature": "bb_compression_pct", "op": ">=", "value": 70},
+        {"feature": "rsi_divergence", "op": "==", "value": true}
+      ],
+      "note": "Wstega BB mocno scisnieta (>=70% kompresji) z dywergencja RSI - konfiguracja wysokiej wagi."
+    },
+    {
+      "id": "bb_squeeze_multi_engine",
+      "priority": 90,
+      "weight": 12,
+      "when": [
+        {"feature": "bb_compression_pct", "op": ">=", "value": 60},
+        {"feature": "overlap_count", "op": ">=", "value": 2}
+      ],
+      "note": "Silna kompresja Bollingera potwierdzona przez co najmniej dwa niezalezne silniki."
+    },
+    {
+      "id": "multi_engine_tf_aligned",
+      "priority": 80,
+      "weight": 10,
+      "when": [
+        {"feature": "overlap_count", "op": ">=", "value": 2},
+        {"feature": "tf_agreement_pct", "op": ">=", "value": 100}
+      ],
+      "note": "Dwa lub wiecej silnikow zgadza sie na tym samym timeframe - zgodna konfiguracja."
+    },
+    {
+      "id": "fresh_structure_divergence",
+      "priority": 70,
+      "weight": 8,
+      "when": [
+        {"feature": "freshness_h", "op": "<=", "value": 6},
+        {"feature": "rsi_divergence", "op": "==", "value": true}
+      ],
+      "note": "Swieza struktura (do 6 h) wraz z dywergencja RSI - uklad recencyjn."
+    },
+    {
+      "id": "stale_weak_setup",
+      "priority": 50,
+      "weight": -10,
+      "when": [
+        {"feature": "freshness_h", "op": ">", "value": 24}
+      ],
+      "note": "Sygnal starszy niz 24 h - obnizenie wiarygodnosci."
+    },
+    {
+      "id": "direction_conflict",
+      "priority": 60,
+      "weight": -12,
+      "when": [
+        {"feature": "direction_agreement_pct", "op": "<", "value": 100},
+        {"feature": "overlap_count", "op": ">=", "value": 2}
+      ],
+      "note": "Silniki nie zgadzaja sie co do kierunku - konflikt, obnazenie wagi."
+    }
+  ],
+  "llm": {
+    "provider": "hermes-cli",
+    "model": "minimax/MiniMax-M2.7",
+    "max_calls_per_day": 400,
+    "cache_dir": "/root/data/triage/t3_cache",
+    "budget_state_path": "/root/data/triage/t3_budget.json",
+    "timeout_s": 120,
+    "transport": "hermes-cli",
+    "_transport_note": "hermes-cli = lokalny Hermes (OAuth MiniMax). openai-http = endpoint OpenAI-compatible (klucz w env)."
+  }
+}

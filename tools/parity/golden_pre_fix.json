@@ -1,0 +1,324 @@
+{
+  "0G": {
+    "legacy": {
+      "scalp": -386.32,
+      "swing": -4458.4
+    },
+    "new": {
+      "scalp": -369.75,
+      "swing": -4660.17
+    },
+    "diff": {
+      "scalp": 16.57,
+      "swing": -201.77
+    }
+  },
+  "AAVE": {
+    "legacy": {
+      "scalp": -49.51,
+      "swing": -763.07
+    },
+    "new": {
+      "scalp": -23.44,
+      "swing": -768.81
+    },
+    "diff": {
+      "scalp": 26.07,
+      "swing": -5.74
+    }
+  },
+  "ADA": {
+    "legacy": {
+      "scalp": -85.9,
+      "swing": -1406.93
+    },
+    "new": {
+      "scalp": -60.36,
+      "swing": -1428.86
+    },
+    "diff": {
+      "scalp": 25.54,
+      "swing": -21.93
+    }
+  },
+  "APT": {
+    "legacy": {
+      "scalp": -232.15,
+      "swing": -4677.95
+    },
+    "new": {
+      "scalp": -196.5,
+      "swing": -4830.92
+    },
+    "diff": {
+      "scalp": 35.65,
+      "swing": -152.97
+    }
+  },
+  "ARB": {
+    "legacy": {
+      "scalp": 17.55,
+      "swing": -1443.76
+    },
+    "new": {
+      "scalp": 75.11,
+      "swing": -1456.8
+    },
+    "diff": {
+      "scalp": 57.56,
+      "swing": -13.04
+    }
+  },
+  "ATOM": {
+    "legacy": {
+      "scalp": -87.22,
+      "swing": -1954.65
+    },
+    "new": {
+      "scalp": -78.98,
+      "swing": -1985.34
+    },
+    "diff": {
+      "scalp": 8.24,
+      "swing": -30.69
+    }
+  },
+  "AVAX": {
+    "legacy": {
+      "scalp": -74.3,
+      "swing": -1237.37
+    },
+    "new": {
+      "scalp": -26.54,
+      "swing": -1257.67
+    },
+    "diff": {
+      "scalp": 47.76,
+      "swing": -20.3
+    }
+  },
+  "BNB": {
+    "legacy": {
+      "scalp": -29.92,
+      "swing": -285.28
+    },
+    "new": {
+      "scalp": 12.98,
+      "swing": -266.48
+    },
+    "diff": {
+      "scalp": 42.9,
+      "swing": 18.8
+    }
+  },
+  "BTC": {
+    "legacy": {
+      "scalp": 7.1,
+      "swing": -391.36
+    },
+    "new": {
+      "scalp": 62.37,
+      "swing": -379.72
+    },
+    "diff": {
+      "scalp": 55.27,
+      "swing": 11.64
+    }
+  },
+  "DOGE": {
+    "legacy": {
+      "scalp": -135.31,
+      "swing": -1510.45
+    },
+    "new": {
+      "scalp": -79.33,
+      "swing": -1509.65
+    },
+    "diff": {
+      "scalp": 55.98,
+      "swing": 0.8
+    }
+  },
+  "ETH": {
+    "legacy": {
+      "scalp": -47.24,
+      "swing": -561.64
+    },
+    "new": {
+      "scalp": 5.23,
+      "swing": -566.98
+    },
+    "diff": {
+      "scalp": 52.47,
+      "swing": -5.34
+    }
+  },
+  "INJ": {
+    "legacy": {
+      "scalp": 30.39,
+      "swing": -618.56
+    },
+    "new": {
+      "scalp": 63.94,
+      "swing": -624.22
+    },
+    "diff": {
+      "scalp": 33.55,
+      "swing": -5.66
+    }
+  },
+  "LINK": {
+    "legacy": {
+      "scalp": -16.21,
+      "swing": -582.46
+    },
+    "new": {
+      "scalp": 30.76,
+      "swing": -569.03
+    },
+    "diff": {
+      "scalp": 46.97,
+      "swing": 13.43
+    }
+  },
+  "LTC": {
+    "legacy": {
+      "scalp": -54.63,
+      "swing": -719.81
+    },
+    "new": {
+      "scalp": -4.12,
+      "swing": -671.31
+    },
+    "diff": {
+      "scalp": 50.51,
+      "swing": 48.5
+    }
+  },
+  "NEAR": {
+    "legacy": {
+      "scalp": 56.66,
+      "swing": -172.61
+    },
+    "new": {
+      "scalp": 103.23,
+      "swing": -141.17
+    },
+    "diff": {
+      "scalp": 46.57,
+      "swing": 31.44
+    }
+  },
+  "OP": {
+    "legacy": {
+      "scalp": -181.79,
+      "swing": -6551.64
+    },
+    "new": {
+      "scalp": -143.17,
+      "swing": -6595.58
+    },
+    "diff": {
+      "scalp": 38.62,
+      "swing": -43.94
+    }
+  },
+  "SEI": {
+    "legacy": {
+      "scalp": -201.55,
+      "swing": -4046.61
+    },
+    "new": {
+      "scalp": -180.87,
+      "swing": -4141.74
+    },
+    "diff": {
+      "scalp": 20.68,
+      "swing": -95.13
+    }
+  },
+  "SOL": {
+    "legacy": {
+      "scalp": -47.16,
+      "swing": -742.78
+    },
+    "new": {
+      "scalp": 0.1,
+      "swing": -732.94
+    },
+    "diff": {
+      "scalp": 47.26,
+      "swing": 9.84
+    }
+  },
+  "SUI": {
+    "legacy": {
+      "scalp": -68.24,
+      "swing": -1133.18
+    },
+    "new": {
+      "scalp": -14.92,
+      "swing": -1133.95
+    },
+    "diff": {
+      "scalp": 53.32,
+      "swing": -0.77
+    }
+  },
+  "TIA": {
+    "legacy": {
+      "scalp": -29.67,
+      "swing": -4136.63
+    },
+    "new": {
+      "scalp": 21.32,
+      "swing": -4023.8
+    },
+    "diff": {
+      "scalp": 50.99,
+      "swing": 112.83
+    }
+  },
+  "TURBO": {
+    "legacy": {
+      "scalp": -144.39,
+      "swing": -2382.12
+    },
+    "new": {
+      "scalp": -118.15,
+      "swing": -2748.72
+    },
+    "diff": {
+      "scalp": 26.24,
+      "swing": -366.6
+    }
+  },
+  "WIF": {
+    "legacy": {
+      "scalp": -100.05,
+      "swing": -3555.85
+    },
+    "new": {
+      "scalp": -44.57,
+      "swing": -3500.29
+    },
+    "diff": {
+      "scalp": 55.48,
+      "swing": 55.56
+    }
+  },
+  "XRP": {
+    "legacy": {
+      "scalp": -89.34,
+      "swing": -840.56
+    },
+    "new": {
+      "scalp": -55.08,
+      "swing": -843.19
+    },
+    "diff": {
+      "scalp": 34.26,
+      "swing": -2.63
+    }
+  }
+}

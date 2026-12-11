@@ -1,0 +1,47 @@
+{
+  "seed": 20261202,
+  "engine_version": "sym_profiles/1.0.0",
+  "source_db": "/root/data/observations/obs.sqlite",
+  "data_root": "/root/data",
+  "out_db": "/root/tmp/t_41f805f9/sym.sqlite",
+  "kinds": ["plan", "propozycja", "alert"],
+  "min_setups": 300,
+  "max_setups": 4000,
+  "atr_period": 14,
+  "entry_wait_bars": 24,
+  "max_hold_bars": 96,
+  "min_risk_frac": 0.25,
+  "tie_break": "sl_first",
+  "risk_budget_usd": 100,
+  "profiles": {
+    "A": {
+      "exit": "tp1_full",
+      "variants": [{ "k": null, "m": null }]
+    },
+    "B": {
+      "exit": "tp1_half_then_be_tp2",
+      "tp1_fraction": 0.5,
+      "be_offset": 0.0,
+      "variants": [{ "k": null, "m": null }]
+    },
+    "C": {
+      "exit": "tp1_full",
+      "entry_shift": "toward_sl_by_k_atr",
+      "sl_scale": "plan_sl_times_m",
+      "variants": [
+        { "k": 0.25, "m": 1.5 },
+        { "k": 0.25, "m": 2.0 },
+        { "k": 0.5,  "m": 1.5 },
+        { "k": 0.5,  "m": 2.0 },
+        { "k": 1.0,  "m": 1.5 },
+        { "k": 1.0,  "m": 2.0 }
+      ]
+    }
+  },
+  "fees": {
+    "entry_taker": 0.00045,
+    "exit_maker": 0.00015,
+    "exit_stop": 0.00065,
+    "apply": false
+  }
+}

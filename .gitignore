@@ -1,0 +1,40 @@
+# zaleznosci
+node_modules/
+
+# build
+dist/
+dist_backups_local/
+*.local
+
+# sekrety i konfiguracja lokalna
+.env
+.env.*
+!.env.example
+
+# dane runtime (nie wersjonujemy: bazy, cache, historie)
+data/
+cache/
+observations/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+
+# backupy i smieci
+.backups/
+_ARCHIVE/
+src_backup/
+*.bak
+*.backup
+*.PRE-*
+*.pyc
+__pycache__/
+.DS_Store
+*.log
+
+# lokalne narzedzia
+.tmp_conf/
+.tmp_lb/
+.codegraph/

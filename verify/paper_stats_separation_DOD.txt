@@ -1,0 +1,44 @@
+# DoD t_84b77d4f — weryfikacja na PROD (${VPS_HOST}:3000)
+# data: 2026-12-01T22:57:51+01:00
+# bundle: index-BiYRfDx3.js, backend/observationsRoutes.js md5 64a13832f8b9a330a4f1ff678f79546c (= HEAD)
+
+=== verify/paper_stats_separation.py (exit 0) ===
+klucze /paper/positions: ['by_track', 'groups', 'limit', 'pf_basis', 'pf_definition', 'pf_rows_note']
+wiersze: total=37 closed=37
+wiersze /paper/positions: closed=37  live(auto+artem_reviewed)=37
+suma pnl_pct z wierszy  = -18.7075000000
+live_track_pnl_pct API  = -18.7075000000
+diff                    = 3.553e-15
+DOD-3 (1e-6)            = PASS
+live_track.closed?      = True (37 vs 37)
+
+-- per-track cross-check --
+  auto             rows= 35 sum=-17.214600 API=-17.214600 diff=0.00e+00 OK
+  artem_reviewed   rows=  2 sum=-1.492900 API=-1.492900 diff=0.00e+00 OK
+
+-- top-level jednoznacznosc --
+  sum_pnl_pct obecne na wierzchu?      False (musi byc False)
+  live_track_pnl_pct                  -18.7075
+  historical_engines_pnl_pct          28.2091
+  sum_pnl_pct_all_engines_historical  14.6834
+  historical_engines.dead_engines     ['3h', 'v31', 'v32', 'v33']
+  silniki dead: ['3h', 'v31', 'v32', 'v33']
+  suma silnikow ZYWYCH (bez dead)     28.2091  vs API 28.2091  OK
+  suma WSZYSTKICH silnikow            14.6834  vs API 14.6834  OK
+
+WYNIK: PASS
+
+=== UI: widok Decyzje (render z przegladarki) ===
+KPI: "SUMA PNL (ŻYWY TOR)" => −18,71%
+TITLE: stats.live_track_pnl_pct — zywy tor paper (auto + artem_reviewed). Archiwum silników (osobne bazy) NIE wchodzi do tej liczby.
+PANEL ARCHIWUM: żywy tor paper: −18,71% (auto + artem_reviewed) | silniki z żywym cronem: +28,21% | suma po wszystkich silnikach, w tym archiwalnych: +14,68% (1429 zamkniętych) | martwe (cron zatrzymany, poza sumą "żywych"): 3h, v31, v32, v33
+WIERSZE: v31 [dead] 💀 martwy poza sumą 1133 −116,17% | v32 [dead] 170 +36,54% | v33 [dead] 89 +72,34% | lilben [active] ● żywy 28 +28,21% | 3h [dead] 9 −6,23%
+
+=== UI: Pulpit (#rynek) ===
+otwarte 12 · zamknięte dziś 26 · PnL łącznie −18,71% · średnie R -0,15
+wystąpienia liczby 14,68 na Pulpicie: 0
+
+=== testy ===
+node backend/paperTracks_selftest.mjs -> SELFTEST OK
+node backend/paperPf_selftest.mjs -> SELFTEST OK
+npx vitest run src/tests/decisionsObservator.test.js -> 17 passed

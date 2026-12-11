@@ -1,0 +1,69 @@
+# INBOX —linki, screenshoty, inspiracje
+
+## 2026-08-26
+
+- TikTok: https://vm.tiktok.com/ZN8NpHayA
+  - @hatsunama | Ai
+  - "Local AI upgrades in the form of new architecture"
+  - 3d ago, 3:07 min
+  - Kategoria: #ai #news #upgrade #localai #llm
+  - Status: ODWIEDZONE — nie krypto/trading, może inspiracja techniczna?
+- TikTok: https://vm.tiktok.com/ZN8NpW2LE (TEN SAM film)
+  - smolagents (HuggingFace) + ethos (Kyros) + langchain-ollama
+  - "Build your own AI Trading Agent" → HyperLiquid execution
+  - Potencjalna inspiracja dla naszego agenta?
+- TikTok: @hatsunama profil — lista filmów (25+)
+  - ID: 7674420062333308173 | "Best new local Ai. Works all the way down to 12gb!!"
+    - Temat: **Qwen 3.8B** — lokalny model do cyberbezpieczenstwa
+    - Usuniete safety refusers, multimodalny, 12GB VRAM
+    - Zastosowania: analiza podatnosci, DFIR, exploit chains, code review
+    - Transkrypcja: pelna w ~/.hermes/cache/tiktok/7674420062333308173.txt
+  - Inne filmy na profilu: LlamaAI, Deepseek, Codex, Windows Terminal
+- MMMATT / @mmmatt — TradingView indicator suite
+  - **"Quantitative Liquidation Hunter"** — private unlisted indicator
+  - Temat: strefy likwidacji, liquidity sweeps, quantitative analysis
+  - Link: tradingview.com/script/... (unlisted)
+  - 11.4K views
+  - **Dla Billa: liquidation zones detection, market structure**
+- ATA SABANCI (TradingView, @ata_sabanci)
+  - Turko-ameRykański trader/analista
+  - Open source indicators na TradingView
+  - Tematy: POC, VAH, VAL, imbalance, delta, auction market theory
+  - Post o "overbought/oversold structure" — pytanie do community, nie konkretny indicator
+  - Profile: twitter.com/sabanci_ata
+  - Link: x.com/sabanci_ata/status/2092563840609223080
+  - **Dla Billa: value area analysis, auction market theory, structure-based trading**
+- NVIDIA NIM APIs (build.nvidia.com) — 80+ darmowych modeli
+  - Free API key, bez karty kredytowej
+  - Modele: DeepSeek 3.2, Kimi 2.5, MiniMax M2, GLM 5.1, GPT-OSS-120B
+  - OpenAI-compatible SDK
+  - Możliwe użycie: darmowa alternatywa dla Claude/GPT, multi-model verification
+  - Ograniczenia: brak vision, nie fine-tune, tylko inference
+- ONEWIND — AI agent (browser automation, virtual assistant)
+  - Dziala jak czlowiek przez przeglądarkę
+  - Działa z każdym software'm nawet bez API
+  - Teaching mode — pokaz raz, on sie uczy
+  - Organizacja wydatków, faktury, asystent
+  - ID: 7678379361120161056
+- MINIMAX 3 — video generation model (china open sourced, cracked)
+  - Dziala na **8GB VRAM** (no limits)
+  - Bez logowania, bez karty, uncensored
+  - Bije Google Omni na leaderboardach
+  - Text-to-video, image-to-video, lip sync, audio, muzyka
+  - Transkrypcja: pelna w ~/.hermes/cache/tiktok/new_video.txt
+  - ID: 7677211790354271502
+- FREE TOKEN / FreeToken (flashml.ai)
+  - System do lokalnego odpalania **35B MoE modeli na 8GB GPU**
+  - 39 tokens/s, RAM + GPU compute razem
+  - CLI: `uv "freetoken[accel]"`
+  - Desktop app: flashml.ai
+  - Apache 2.0 open source
+  - **macOS Apple Silicon: NIE wspierane** (tylko Linux + NVIDIA CUDA)
+  - screenshot: ~/.hermes/cache/images/img_b5fc694b8432.jpg
+  - Artem chce odpalac mocne modele lokalnie zamiast slabtch API
+  - **DLA MACA: alternatywy** — MLX (apple mlx-lm), Ollama (Metal), LM Studio, llama.cpp (Metal)
+  - Na VPS: brak GPU (brak sensu FreeToken tam)
+  - Artem chce mocne modele lokalnie — obecne rozwiazania za slabe
+    - Na MacBook M-series: MLX + Qwen 7B moze byc OK
+    - Ollama: najprosciej uruchomic
+    - LM Studio: desktop GUI

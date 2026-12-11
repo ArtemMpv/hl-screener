@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hl-screener/schema/context_record-1.json",
+  "title": "HL Screener — rekord oceny kontekstu (ctx-1)",
+  "description": "Jeden rekord = jedna ocena setupu dla (token, tf) w danym przebiegu. Zawsze ciągła (conviction 0-100), nigdy zerojedynkowa. Twarde veto tylko dla niespójnej geometrii.",
+  "type": "object",
+  "required": [
+    "v",
+    "ts",
+    "token",
+    "tf",
+    "direction",
+    "axes",
+    "conviction",
+    "conviction_pct",
+    "profile",
+    "band"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": "ctx-1"
+    },
+    "engine_version": {
+      "type": "string",
+      "description": "wersja konfiguracji wag (config_hash), pozwala trzymać historię obok siebie"
+    },
+    "ts": {
+      "type": "integer",
+      "description": "ms — czas ZAMKNIĘCIA świecy użytej do oceny (nie czas wyliczenia)"
+    },
+    "computed_ts": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    },
+    "tf": {
+      "enum": [
+        "15m",
+        "1h",
+        "2h",
+        "3h",
+        "4h",
+        "1d"
+      ]
+    },
+    "direction": {
+      "enum": [
+        "LONG",
+        "SHORT"
+      ]
+    },
+    "price": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "atr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "axes": {
+      "type": "object",
+      "description": "Osie niezależne, każda w [-1,1] (kierunkowo do setupu) + reliability [0,1]. Wartość 0 = brak danych LUB brak wpływu; reliability odróżnia te dwa przypadki.",
+      "required": [
+        "structure",
+        "position",
+        "indicator",
+        "regime",
+        "trend",
+        "divergence",
+        "flow"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {},
+      "properties": {
+        "structure": {
+          "$ref": "#/$defs/axis"
+        },
+        "position": {
+          "$ref": "#/$defs/axis"
+        },
+        "indicator": {
+          "$ref": "#/$defs/axis"
+        },
+        "regime": {
+          "$ref": "#/$defs/axis"
+        },
+        "trend": {
+          "$ref": "#/$defs/axis"
+        },
+        "divergence": {
+          "$ref": "#/$defs/axis"
+        },
+        "flow": {
+          "$ref": "#/$defs/axis"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "TREND_CONTINUATION",
+            "REVERSAL_SWEEP",
+            "LATE_CHASE",
+            "COMPRESSION",
+            "NEUTRAL"
+          ]
+        },
+        "secondary": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weight_multipliers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "logit": {
+      "type": "number",
+      "description": "suma wkładów osi + bias (skala log-odds)"
+    },
+    "logit_rank": {
+      "type": "number",
+      "description": "logit bez biasu — do sortowania niezależnego od reżimu"
+    },
+    "conviction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "CIĄGŁA ocena; nigdy nie jest bramką samą w sobie"
+    },
+    "conviction_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "percentyl w bieżącej kohorcie przebiegu — liczba do sortowania i presetów"
+    },
+    "band": {
+      "enum": [
+        "brak",
+        "uwaga",
+        "obserwuj",
+        "mocny",
+        "elitarny"
+      ],
+      "description": "etykieta UI wynikająca z conviction; nie filtruje danych"
+    },
+    "p_win": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "skalibrowane prawdopodobieństwo (baza z okna kalibracji) — może być nieaktualne po zmianie reżimu"
+    },
+    "p_trigger": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "P(dojdzie do wejścia) — modelowany OSOBNO od p_win"
+    },
+    "expectancy_r": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "oczekiwany wynik w R; liczony z planu (SL/TP), nie z realizacji"
+    },
+    "conflict": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "0 = osie zgodne, 1 = struktura i konfluencja mówią przeciwnie"
+    },
+    "veto": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "JEDYNE twarde odrzucenie: niespójna geometria (SL po złej stronie, RR<=0). Znak score NIE jest vetem."
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "brakujące wejścia — UI pokazuje jako szare chipy, nie jako zero"
+    },
+    "contributions": {
+      "type": "object",
+      "description": "wkład każdej osi w logit — do wyjaśnienia 'dlaczego tyle punktów'",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "trace": {
+      "type": "object",
+      "properties": {
+        "weights_version": {
+          "type": "string"
+        },
+        "cells_version": {
+          "type": "string"
+        },
+        "features": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "pm": {
+      "type": "object",
+      "description": "wkład Artema (feedback) — doklejany do rekordu, nie nadpisuje silnika",
+      "properties": {
+        "label": {
+          "enum": [
+            "A+",
+            "OK",
+            "spozniony",
+            "odrzucony",
+            "nie_dotyczylo"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "comment": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "ts": {
+          "type": "integer"
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "surowe etykiety cech (do audytu)"
+    },
+    "base_rate": {
+      "type": "number",
+      "description": "bazowy odsetek zwycięstw z okna kalibracji"
+    }
+  },
+  "$defs": {
+    "axis": {
+      "type": "object",
+      "required": [
+        "x",
+        "reliability"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "reliability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "raw_lift_sum": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}
